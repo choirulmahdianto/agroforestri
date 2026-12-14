@@ -475,7 +475,7 @@ window.addEventListener("hashchange",()=>{const cur=st.lok&&`#titik=${st.lok.lat
 
 async function mulai(){
   try{
-    const [a,c]=await Promise.all(["data/tanaman.json","data/sumber.json"].map(u=>getJSON(u,10000)));
+    const [a,c]=await Promise.all(["data/tanaman.json?v=5","data/sumber.json?v=5"].map(u=>getJSON(u,10000)));
     PL=a.tanaman;SUM=c;
   }catch(e){document.querySelector("header").insertAdjacentHTML("afterend",`<p class="band warn">Berkas data tidak dapat dibaca (${esc(e.message)}). Buka halaman lewat server web, bukan langsung dari berkas.</p>`);return;}
   sumber();siapkanPeta();dariHash();
