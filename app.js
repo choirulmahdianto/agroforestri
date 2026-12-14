@@ -72,12 +72,14 @@ async function ambilGBIF(lat,lon){
 }
 async function hitungSerangga(names){
   const L=st.lok,todo=names.filter(n=>!(n in st.gbif));
-  await pool(todo,4,async n=>{
+  /* satu hitungan GBIF, dicoba ulang sekali bila lambat atau gagal */
+  const hitung=async url=>{for(let k=0;k<2;k++){try{return (await getJSON(url,20000)).count;}catch(e){}}return null;};
+  await pool(todo,3,async n=>{
     const q="scientificName="+encodeURIComponent(n);
     const [a,b]=await Promise.all([
-      getJSON(`https://api.gbif.org/v1/occurrence/search?${q}&geoDistance=${L.lat.toFixed(4)},${L.lon.toFixed(4)},50km&limit=0`,10000),
-      getJSON(`https://api.gbif.org/v1/occurrence/search?${q}&country=ID&limit=0`,10000)]);
-    if(st.lok===L)st.gbif[n]={dekat:a.count,id:b.count};
+      hitung(`https://api.gbif.org/v1/occurrence/search?${q}&geoDistance=${L.lat.toFixed(4)},${L.lon.toFixed(4)},50km&limit=0`),
+      hitung(`https://api.gbif.org/v1/occurrence/search?${q}&country=ID&limit=0`)]);
+    if(st.lok===L&&(a!=null||b!=null))st.gbif[n]={dekat:a,id:b};
   });
 }
 
@@ -257,7 +259,7 @@ function plan(Lr){
 }
 function serLi(i){
   const g=i.sci&&st.gbif[i.sci];
-  const cnt=g?` <span class="cnt">${fmt(g.dekat)} dekat · ${fmt(g.id)} Indonesia</span>`:i.sci&&st.src.gbif==="wait"?` <span class="cnt">memuat…</span>`:"";
+  const cnt=g?` <span class="cnt">${g.dekat==null?"–":fmt(g.dekat)} dekat · ${g.id==null?"–":fmt(g.id)} Indonesia</span>`:i.sci&&st.src.gbif==="wait"?` <span class="cnt">memuat…</span>`:"";
   const sci=i.sci?` (<a href="https://www.gbif.org/species/search?q=${encodeURIComponent(i.sci)}" target="_blank" rel="noopener"><i>${esc(i.sci)}</i></a>)`:"";
   return`<li>${esc(i.n)}${sci}${cnt}</li>`;
 }
