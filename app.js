@@ -450,7 +450,7 @@ $("findf").addEventListener("submit",async e=>{
   try{
     let r=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=5&accept-language=id&q=${encodeURIComponent(q)}`,10000);
     /* buang hasil yang labelnya sama persis; bila tinggal satu, langsung pakai */
-    const jenis={village:"desa",hamlet:"dusun",suburb:"kelurahan",neighbourhood:"lingkungan",town:"kota kecil",city:"kota",county:"kabupaten",municipality:"kecamatan",city_district:"kecamatan",district:"kecamatan",state:"provinsi"};
+    const jenis={village:"desa",hamlet:"dusun",suburb:"kelurahan",neighbourhood:"lingkungan",town:"kota kecil",city:"kota",county:"kabupaten",municipality:"kecamatan",subdistrict:"kecamatan",city_district:"kecamatan",district:"kecamatan",state:"provinsi"};
     const seen=new Set();r=r.filter(h=>{const k=h.display_name+"|"+(h.addresstype||"");if(seen.has(k))return false;seen.add(k);return true;});
     const lbl=h=>{const dup=r.filter(x=>x.display_name===h.display_name).length>1,t=jenis[h.addresstype]||h.addresstype;return h.display_name+(dup&&t?` (${t})`:"");};
     if(r.length===1){pakai(r[0]);return;}
@@ -481,7 +481,7 @@ window.addEventListener("hashchange",()=>{const cur=st.lok&&`#titik=${st.lok.lat
 
 async function mulai(){
   try{
-    const [a,c]=await Promise.all(["data/tanaman.json?v=6","data/sumber.json?v=6"].map(u=>getJSON(u,10000)));
+    const [a,c]=await Promise.all(["data/tanaman.json?v=7","data/sumber.json?v=7"].map(u=>getJSON(u,10000)));
     PL=a.tanaman;SUM=c;
   }catch(e){document.querySelector("header").insertAdjacentHTML("afterend",`<p class="band warn">Berkas data tidak dapat dibaca (${esc(e.message)}). Buka halaman lewat server web, bukan langsung dari berkas.</p>`);return;}
   sumber();siapkanPeta();dariHash();
