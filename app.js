@@ -86,9 +86,11 @@ async function ambilKawasan(lat,lon){
   const base="https://data-gis.unep-wcmc.org/server/rest/services/ProtectedSites/The_World_Database_of_Protected_Areas/MapServer/1/query";
   const q=extra=>`${base}?geometry=${lon.toFixed(5)},${lat.toFixed(5)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=name,desig,desig_eng,iucn_cat,status,mang_auth&returnGeometry=false${extra}&f=json`;
   const baca=j=>{if(!j||j.error||!Array.isArray(j.features))throw new Error("WDPA tidak menjawab");return j.features.map(f=>f.attributes||{}).filter(a=>a.name);};
-  const di=baca(await getJSON(q(""),15000));
+  /* WDPA kadang memuat catatan ganda untuk satu kawasan (pengelola sama, nama lain); simpan satu per pengelola, yang berkategori IUCN didahulukan */
+  const unik=a=>{const ada=x=>x&&!/not reported|not applicable/i.test(x);a=a.slice().sort((x,y)=>(ada(y.iucn_cat)?1:0)-(ada(x.iucn_cat)?1:0));const lihat=new Set();return a.filter(x=>{const k=(ada(x.mang_auth)?x.mang_auth:x.name).toLowerCase().replace(/\s+/g," ").trim();if(lihat.has(k))return false;lihat.add(k);return true;});};
+  const di=unik(baca(await getJSON(q(""),15000)));
   let dekat=[];
-  if(!di.length){try{dekat=baca(await getJSON(q("&distance=3000&units=esriSRUnit_Meter"),15000));}catch(e){}}
+  if(!di.length){try{dekat=unik(baca(await getJSON(q("&distance=3000&units=esriSRUnit_Meter"),15000)));}catch(e){}}
   return{di,dekat};
 }
 /* serangga tercatat di GBIF dalam 25 km */
@@ -446,9 +448,13 @@ $("findf").addEventListener("submit",async e=>{
   $("hits").innerHTML=`<li style="color:#cfe3d6;font-size:15px">Mencari…</li>`;
   const pakai=h=>{$("hits").innerHTML="";titikBaru(+h.lat,+h.lon,h.display_name.split(",").slice(0,3).join(","));};
   try{
-    const r=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=5&accept-language=id&q=${encodeURIComponent(q)}`,10000);
+    let r=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=5&accept-language=id&q=${encodeURIComponent(q)}`,10000);
+    /* buang hasil yang labelnya sama persis; bila tinggal satu, langsung pakai */
+    const jenis={village:"desa",hamlet:"dusun",suburb:"kelurahan",neighbourhood:"lingkungan",town:"kota kecil",city:"kota",county:"kabupaten",municipality:"kecamatan",city_district:"kecamatan",district:"kecamatan",state:"provinsi"};
+    const seen=new Set();r=r.filter(h=>{const k=h.display_name+"|"+(h.addresstype||"");if(seen.has(k))return false;seen.add(k);return true;});
+    const lbl=h=>{const dup=r.filter(x=>x.display_name===h.display_name).length>1,t=jenis[h.addresstype]||h.addresstype;return h.display_name+(dup&&t?` (${t})`:"");};
     if(r.length===1){pakai(r[0]);return;}
-    $("hits").innerHTML=r.length?r.map((h,i)=>`<li><button type="button" data-i="${i}">${esc(h.display_name)}</button></li>`).join(""):`<li style="color:#cfe3d6;font-size:15px">Tidak ditemukan. Coba nama kecamatan dengan kabupatennya, mis. Cikajang Garut.</li>`;
+    $("hits").innerHTML=r.length?r.map((h,i)=>`<li><button type="button" data-i="${i}">${esc(lbl(h))}</button></li>`).join(""):`<li style="color:#cfe3d6;font-size:15px">Tidak ditemukan. Coba nama kecamatan dengan kabupatennya, mis. Cikajang Garut.</li>`;
     $("hits").onclick=ev=>{const b=ev.target.closest("button");if(b)pakai(r[+b.dataset.i]);};
   }catch(err){$("hits").innerHTML=`<li style="color:#cfe3d6;font-size:15px">Pencarian tidak dapat dihubungi. Klik peta atau isi koordinat lewat Isi angka sendiri.</li>`;$("manual").open=true;}
 });
@@ -475,7 +481,7 @@ window.addEventListener("hashchange",()=>{const cur=st.lok&&`#titik=${st.lok.lat
 
 async function mulai(){
   try{
-    const [a,c]=await Promise.all(["data/tanaman.json?v=5","data/sumber.json?v=5"].map(u=>getJSON(u,10000)));
+    const [a,c]=await Promise.all(["data/tanaman.json?v=6","data/sumber.json?v=6"].map(u=>getJSON(u,10000)));
     PL=a.tanaman;SUM=c;
   }catch(e){document.querySelector("header").insertAdjacentHTML("afterend",`<p class="band warn">Berkas data tidak dapat dibaca (${esc(e.message)}). Buka halaman lewat server web, bukan langsung dari berkas.</p>`);return;}
   sumber();siapkanPeta();dariHash();
