@@ -121,7 +121,7 @@ function pilihLokasi(L,opt={}){
 function titikBaru(lat,lon,nama){
   const kons=st.lok&&st.lok.id==="titik"?st.lok.konservasi:false;
   pilihLokasi({id:"titik",nama:"Titik lain",lengkap:nama||`titik ${dec(lat,4)}, ${dec(lon,4)}`,lat,lon,radiusGrid:0.02,mode:st.mode,konservasi:kons,
-    tanya:"",tegakan:st.mode==="kebun"?["Tegakan hutan"]:["Kopi"],fakta:[]});
+    tanya:"",tegakan:st.mode==="kebun"?["pohon hutan"]:["Kopi"],fakta:[]});
 }
 
 /* ---------- penilaian ---------- */
