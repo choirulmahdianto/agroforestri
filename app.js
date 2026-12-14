@@ -1,29 +1,30 @@
 /* Kesesuaian agroforestri, informasiserangga.com
-   Data tanaman, lokasi dan sumber ada di folder data/. Layanan terbuka dipanggil langsung dari peramban. */
+   Data tanaman dan sumber ada di folder data/. Layanan terbuka dipanggil langsung dari peramban. */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Math.round(n).toLocaleString("id-ID");
 const dec=(n,d=1)=>Number(n).toFixed(d).replace(".",",");
+const num=s=>{const v=parseFloat(String(s).trim().replace(",","."));return isFinite(v)?v:null;};
 const HARI=[31,28,31,30,31,30,31,31,30,31,30,31];
 const BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const BULANKERING=60; // mm per bulan, batas bulan kering Schmidt-Ferguson
 const LAPSE=0.006;    // °C per meter
 
-const BLOK={
-perlindungan:{nama:"Perlindungan",ket:"Bagian inti untuk menjaga ekosistem. Tidak untuk budidaya; penanaman hanya pengayaan jenis asli atas izin pengelola."},
-pemanfaatan:{nama:"Pemanfaatan",ket:"Untuk wisata alam dan jasa lingkungan. Kemitraan dengan masyarakat dimungkinkan, misalnya kopi di bawah tegakan."},
-tradisional:{nama:"Tradisional",ket:"Untuk pemanfaatan tradisional masyarakat setempat. Kategori umum kawasan konservasi; keberadaannya di Djuanda belum dipastikan."},
-rehabilitasi:{nama:"Rehabilitasi",ket:"Untuk memulihkan lahan rusak. Diutamakan jenis pohon asli; tanaman komersial tidak menjadi tujuan."}
-};
-const MODE={kebun:"Tanaman perkebunan di bawah hutan",hutan:"Pohon hutan untuk kebun kopi"};
+const ARAH={hutan:"Hutan, akan ditanami tanaman perkebunan",kebun:"Kebun, akan dijadikan agroforestri"};
 const SLOPE={landai:{nm:"Landai, di bawah 8%",p:0},sedang:{nm:"Sedang, 8 – 25%",p:1},curam:{nm:"Curam, 25 – 45%",p:2},sangat:{nm:"Sangat curam, di atas 45%",p:3}};
 const kelasLereng=pct=>pct<8?"landai":pct<25?"sedang":pct<45?"curam":"sangat";
-const STR=[null,{nm:"Pohon tinggi",r:"lebih dari 30 m"},{nm:"Kanopi",r:"15 – 30 m"},{nm:"Tajuk tengah",r:"5 – 15 m"},{nm:"Perdu dan kopi",r:"1 – 5 m"},{nm:"Lantai",r:"di bawah 2 m"}];
+const STR=[null,{nm:"Pohon tinggi",r:"lebih dari 30 m"},{nm:"Kanopi",r:"15 – 30 m"},{nm:"Tajuk tengah",r:"5 – 15 m"},{nm:"Perdu",r:"1 – 5 m"},{nm:"Lantai",r:"di bawah 2 m"}];
+const JENIS={kebun:"Tanaman perkebunan",penaung:"Penaung dan penambat nitrogen",hutan:"Pohon hutan"};
+const WC={10:"pohon",20:"semak",30:"rumput",40:"lahan pertanian",50:"bangunan",60:"lahan terbuka",70:"salju",80:"air",90:"lahan basah",95:"mangrove",100:"lumut"};
+const UMUM={
+  _hutan:{id:"_hutan",nm:"Tegakan hutan, jenis belum diketahui",pendek:"Tegakan hutan",st:1,h:28,f:"tinggi",teduh:null,jenis:"hutan"},
+  _kebun:{id:"_kebun",nm:"Tanaman kebun, jenis belum diketahui",pendek:"Tanaman kebun",st:4,h:2.5,f:"perdu",teduh:null,jenis:"kebun"}
+};
 
-let PL=[],LOK=[],SUM={};
-const st={lok:null,mode:"kebun",blok:"pemanfaatan",elev:1000,slope:"sedang",slopeUser:false,env:{},src:{},gbif:{},req:0};
+let PL=[],SUM={};
+const st={lok:null,arah:"kebun",arahUser:false,ada:["_kebun"],adaUser:false,man:{elev:null,lereng:null},env:{},src:{},gbif:{},req:0,semua:false};
 
 /* ---------- jaringan ---------- */
 async function getJSON(url,ms=15000){
@@ -63,6 +64,33 @@ async function ambilTanah(lat,lon){
   try{const c=await getJSON(`https://rest.isric.org/soilgrids/v2.0/classification/query?lon=${lon.toFixed(4)}&lat=${lat.toFixed(4)}&number_classes=1`,8000);o.wrb=c.wrb_class_name;}catch(e){}
   return o;
 }
+/* tutupan lahan ESA WorldCover 2021 (10 m) lewat Microsoft Planetary Computer: 9 titik dalam ± 130 m */
+function petakWC(lat,lon){
+  const a=Math.floor(lat/3)*3,b=Math.floor(lon/3)*3;
+  return `ESA_WorldCover_10m_2021_v200_${a<0?"S":"N"}${String(Math.abs(a)).padStart(2,"0")}${b<0?"W":"E"}${String(Math.abs(b)).padStart(3,"0")}`;
+}
+async function ambilTutupan(lat,lon){
+  const d=0.0012,pts=[];
+  for(const i of[-1,0,1])for(const j of[-1,0,1])pts.push([lat+i*d,lon+j*d]);
+  const v=await pool(pts,3,async([a,b])=>{
+    const j=await getJSON(`https://planetarycomputer.microsoft.com/api/data/v1/item/point/${b.toFixed(5)},${a.toFixed(5)}?collection=esa-worldcover&item=${petakWC(a,b)}&assets=map`,12000);
+    const x=j.values&&j.values[0];return x==null?null:Math.round(x);
+  });
+  const ok=v.filter(x=>x!=null&&x>0);if(!ok.length)throw new Error("data tutupan kosong");
+  const n={};ok.forEach(x=>{n[x]=(n[x]||0)+1;});
+  const urut=Object.entries(n).sort((p,q)=>q[1]-p[1]).map(([k,c])=>({k:+k,c}));
+  return{total:ok.length,urut,pohon:(n[10]||0)/ok.length,bangunan:(n[50]||0)/ok.length};
+}
+/* kawasan lindung dari WDPA (UNEP-WCMC dan IUCN) */
+async function ambilKawasan(lat,lon){
+  const base="https://data-gis.unep-wcmc.org/server/rest/services/ProtectedSites/The_World_Database_of_Protected_Areas/MapServer/1/query";
+  const q=extra=>`${base}?geometry=${lon.toFixed(5)},${lat.toFixed(5)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=name,desig,desig_eng,iucn_cat,status,mang_auth&returnGeometry=false${extra}&f=json`;
+  const baca=j=>{if(!j||j.error||!Array.isArray(j.features))throw new Error("WDPA tidak menjawab");return j.features.map(f=>f.attributes||{}).filter(a=>a.name);};
+  const di=baca(await getJSON(q(""),15000));
+  let dekat=[];
+  if(!di.length){try{dekat=baca(await getJSON(q("&distance=3000&units=esriSRUnit_Meter"),15000));}catch(e){}}
+  return{di,dekat};
+}
 /* serangga tercatat di GBIF dalam 25 km */
 async function ambilGBIF(lat,lon){
   const j=await getJSON(`https://api.gbif.org/v1/occurrence/search?classKey=216&geoDistance=${lat.toFixed(4)},${lon.toFixed(4)},25km&limit=0&facet=speciesKey&facetLimit=12`);
@@ -72,7 +100,6 @@ async function ambilGBIF(lat,lon){
 }
 async function hitungSerangga(names){
   const L=st.lok,todo=names.filter(n=>!(n in st.gbif));
-  /* satu hitungan GBIF, dicoba ulang sekali bila lambat atau gagal */
   const hitung=async url=>{for(let k=0;k<2;k++){try{return (await getJSON(url,20000)).count;}catch(e){}}return null;};
   await pool(todo,3,async n=>{
     const q="scientificName="+encodeURIComponent(n);
@@ -84,66 +111,89 @@ async function hitungSerangga(names){
 }
 
 /* ---------- lingkungan aktif ---------- */
-function terapkanCuplikan(L){
-  const c=L.cuplikan;st.env={};st.src={dem:"none",iklim:"none",tanah:"none",gbif:"none"};
-  if(!c)return;
-  Object.assign(st.env,{elev:c.elev,gridMin:c.gridMin,gridMax:c.gridMax,lereng:c.lereng,tGrid:c.tGrid,elevGrid:c.elevGrid,hujanBulanan:c.hujanBulanan,gbifTotal:c.gbifTotal});
-  st.src={dem:"snap",iklim:"snap",tanah:"none",gbif:"snap"};
-}
+const E=()=>st.man.elev!=null?st.man.elev:st.env.elev!=null?Math.round(st.env.elev):null;
+const S=()=>st.man.lereng!=null?st.man.lereng:st.env.lereng!=null?st.env.lereng:null;
+const kelasS=()=>S()==null?null:kelasLereng(S());
 function hujanTahunan(){const m=st.env.hujanBulanan;return m?m.reduce((a,v,i)=>a+v*HARI[i],0):null;}
 function bulanKering(){const m=st.env.hujanBulanan;return m?m.filter((v,i)=>v*HARI[i]<BULANKERING).length:null;}
-function suhu(h){const e=st.env;return e.tGrid==null?null:e.tGrid+LAPSE*(e.elevGrid-h);}
+function suhu(h){const e=st.env;return e.tGrid==null||h==null?null:e.tGrid+LAPSE*(e.elevGrid-h);}
+const diKawasan=()=>!!(st.env.kawasan&&st.env.kawasan.di.length);
+const tanaman=id=>UMUM[id]||PL.find(p=>p.id===id);
+const adaList=()=>st.ada.map(tanaman).filter(Boolean);
+const adaAwal=a=>a==="hutan"?["_hutan"]:["_kebun"];
 
 async function muatLangsung(){
-  const L=st.lok,id=++st.req,r=L.radiusGrid||0.02;
-  ["dem","iklim","tanah","gbif"].forEach(k=>{if(st.src[k]!=="snap")st.src[k]="wait";});status();
-  const job=(k,p,ok)=>p.then(v=>{if(id!==st.req)return;ok(v);st.src[k]="ok";}).catch(()=>{if(id!==st.req)return;if(st.src[k]!=="snap")st.src[k]="no";}).finally(()=>{if(id===st.req)render();});
+  const L=st.lok,id=++st.req;
+  ["dem","iklim","tanah","tutupan","kawasan","gbif"].forEach(k=>{st.src[k]="wait";});status();
+  const job=(k,p,ok)=>p.then(v=>{if(id!==st.req)return;ok(v);st.src[k]="ok";}).catch(()=>{if(id!==st.req)return;st.src[k]="no";}).finally(()=>{if(id===st.req)render();});
   await Promise.all([
-    job("dem",ambilDEM(L.lat,L.lon,r),v=>{Object.assign(st.env,v);st.elev=Math.round(v.elev/10)*10;if(!st.slopeUser)st.slope=kelasLereng(v.lereng);}),
+    job("dem",ambilDEM(L.lat,L.lon,0.02),v=>Object.assign(st.env,v)),
     job("iklim",ambilIklim(L.lat,L.lon),v=>Object.assign(st.env,v)),
     job("tanah",ambilTanah(L.lat,L.lon),v=>{st.env.tanah=v;}),
+    job("tutupan",ambilTutupan(L.lat,L.lon),v=>{st.env.tutupan=v;if(!st.arahUser)aturArah(v.pohon>=0.5?"hutan":"kebun");}),
+    job("kawasan",ambilKawasan(L.lat,L.lon),v=>{st.env.kawasan=v;}),
     job("gbif",ambilGBIF(L.lat,L.lon),v=>{st.env.gbifTotal=v.total;st.env.gbifTop=v.top;})
   ]);
   if(id!==st.req)return;
+  if(st.src.dem==="no"&&st.man.elev==null){$("manual").open=true;}
   const names=[...new Set(pilih(kandidat()).flatMap(x=>x.p.pe.concat(x.p.be)).map(i=>i.sci).filter(Boolean))];
   try{await hitungSerangga(names);}catch(e){}
   if(id===st.req)bugs(kandidat());
 }
+function aturArah(a){if(st.arah===a)return;st.arah=a;if(!st.adaUser)st.ada=adaAwal(a);}
 
-function pilihLokasi(L,opt={}){
-  st.lok=L;st.mode=L.mode||st.mode;st.blok=L.blokAwal||"pemanfaatan";st.slopeUser=false;st.gbif={};
-  terapkanCuplikan(L);
-  st.elev=Math.round((st.env.elev||1000)/10)*10;
-  st.slope=st.env.lereng!=null?kelasLereng(st.env.lereng):"sedang";
-  if(!opt.noHash){const h=L.id==="titik"?`#titik=${L.lat.toFixed(5)},${L.lon.toFixed(5)}`:"#"+L.id;if(location.hash!==h)history.replaceState(null,"",h);}
-  render();petaKe(L);muatBlok(L);muatLangsung();
+let lastQ=0;
+async function namaTempat(L){
+  if(Date.now()-lastQ<1100)await new Promise(r=>setTimeout(r,1100));
+  lastQ=Date.now();
+  try{
+    const j=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=id&lat=${L.lat.toFixed(5)}&lon=${L.lon.toFixed(5)}`,10000);
+    const a=j.address||{},bag=[a.village||a.suburb||a.hamlet,a.city_district||a.municipality||a.county,a.city||a.regency||a.state_district,a.state].filter(Boolean);
+    if(st.lok===L&&bag.length){L.lengkap=[...new Set(bag)].slice(0,3).join(", ");render();}
+  }catch(e){}
 }
-function titikBaru(lat,lon,nama){
-  const kons=st.lok&&st.lok.id==="titik"?st.lok.konservasi:false;
-  pilihLokasi({id:"titik",nama:"Titik lain",lengkap:nama||`titik ${dec(lat,4)}, ${dec(lon,4)}`,lat,lon,radiusGrid:0.02,mode:st.mode,konservasi:kons,
-    tanya:"",tegakan:st.mode==="kebun"?["pohon hutan"]:["Kopi"],fakta:[]});
+function titikBaru(lat,lon,nama,opt={}){
+  st.lok={lat,lon,lengkap:nama||`titik ${dec(lat,4)}, ${dec(lon,4)}`,manual:!!opt.manual};
+  st.env={};st.src={};st.gbif={};st.arahUser=false;st.semua=false;st.man={elev:null,lereng:null};
+  $("melev").value="";$("mslope").value="";
+  if(!st.adaUser)st.ada=adaAwal(st.arah);
+  const h=`#titik=${lat.toFixed(5)},${lon.toFixed(5)}`;if(location.hash!==h)history.replaceState(null,"",h);
+  $("hasil").classList.remove("hidden");
+  render();petaKe(st.lok);muatLangsung();
+  if(!nama)namaTempat(st.lok);
 }
 
 /* ---------- penilaian ---------- */
 function ramp(v,a,b,c,d){if(v==null||a==null)return null;if(v<a||v>d)return 0;if(v<b)return(v-a)/(b-a);if(v<=c)return 1;return(d-v)/(d-c);}
 function rentang(v,a,b,oa,ob,soft){if(v>=oa&&v<=ob)return 100;if(v>=a&&v<=b){const d=v<oa?(oa-v)/Math.max(oa-a,1):(v-ob)/Math.max(b-ob,1);return 100-30*d;}const d=v<a?a-v:v-b;return Math.max(0,70-70*d/soft);}
+const sebut=A=>{const n=A.map(a=>(a.pendek||a.nm).toLowerCase());return n.length<2?n.join(""):n.slice(0,-1).join(", ")+" dan "+n[n.length-1];};
+const kapital=s=>s.replace(/^./,c=>c.toUpperCase());
 
-function izin(p){
-  const L=st.lok;
-  if(!L.konservasi)return p.kons==="invasif"?{ok:"ya",t:"Jenis asing yang dapat menyebar: tanam terkendali dan jauh dari batas hutan lindung."}:{ok:"ya",t:""};
-  const b=st.blok;
-  if(p.kons==="invasif")return{ok:"tidak",t:"Jenis asing yang dapat menyebar; dihindari di kawasan konservasi."};
-  if(b==="perlindungan")return p.kons==="asli"&&p.tags.includes("hutan")?{ok:"syarat",t:"Hanya pengayaan jenis asli dengan izin pengelola."}:{ok:"tidak",t:"Blok perlindungan tidak untuk budidaya."};
-  if(b==="rehabilitasi"){if(p.kons==="asli")return p.tags.includes("hutan")?{ok:"ya",t:"Jenis asli untuk pemulihan."}:{ok:"syarat",t:"Jenis asli serbaguna, dapat ikut dalam pemulihan bila disetujui pengelola."};return{ok:"tidak",t:"Rehabilitasi mengutamakan jenis asli."};}
-  if(b==="pemanfaatan"){if(p.kons==="asli")return{ok:"ya",t:"Jenis asli, sejalan dengan fungsi kawasan."};return{ok:"syarat",t:p.kons==="hhbk"?"Melalui kemitraan konservasi dengan pengelola.":"Jenis asing; perlu persetujuan pengelola."};}
-  if(b==="tradisional"){if(p.kons==="eksotik")return{ok:"syarat",t:"Jenis asing; perlu persetujuan pengelola."};return{ok:"ya",t:"Pemanfaatan tradisional oleh masyarakat setempat."};}
-  return{ok:"ya",t:""};
+/* cahaya: tanaman di bawah tajuk yang ada harus tahan naungan; pohon di atas diperiksa terhadap tanaman di bawahnya */
+function cahaya(p){
+  const A=adaList();if(!A.length)return{f:1,why:[]};
+  const top=Math.min(...A.map(a=>a.st)),why=[];let f=1;
+  if(p.st>top){
+    const t=p.teduh,atap=sebut(A.filter(a=>a.st<p.st));
+    if(t==null)why.push(`Akan tumbuh di bawah ${atap}; kebutuhan cahayanya belum tercatat di EcoCrop.`);
+    else if(t>=3)why.push(`Akan tumbuh di bawah ${atap}; tahan ${t===4?"naungan berat":"naungan ringan"} menurut EcoCrop${p.teduhOpt>=3?" dan tumbuh terbaik bila ternaungi":""}.`);
+    else if(t===2){f=0.75;why.push(`Menurut EcoCrop hanya tahan teduh setara langit berawan, jadi tanam di celah tajuk ${atap}.`);}
+    else{f=0.45;why.push(`Menurut EcoCrop butuh cahaya penuh, jadi di bawah ${atap} hanya cocok di bukaan tajuk atau batas lahan.`);}
+  }else{
+    const bawah=A.filter(a=>a.st>p.st),silau=bawah.filter(a=>a.teduh!=null&&a.teduh<=1);
+    if(silau.length){f=0.8;why.push(`${kapital(sebut(silau))} butuh cahaya penuh menurut EcoCrop, jadi pohon ini lebih baik di batas lahan dengan jarak lebar.`);}
+    else if(bawah.length)why.push(`Menaungi ${sebut(bawah)} yang sudah ada${bawah.some(a=>a.teduh>=3)?", yang tahan naungan":""}.`);
+    const sama=A.filter(a=>a.st===p.st);
+    if(sama.length){f*=0.9;why.push(`Berada di lapisan tajuk yang sama dengan ${sebut(sama)}; tanam di celah atau batas.`);}
+  }
+  return{f,why};
 }
-
 function nilai(p){
-  const h=st.elev,T=suhu(h),R=hujanTahunan(),why=[];let sc,est=false;
+  const h=E(),T=suhu(h),R=hujanTahunan(),why=[];let sc,est=false;
   const rg=a=>`${fmt(a[1])} – ${fmt(a[2])}`;
-  if(p.ec&&T!=null&&R!=null){
+  if(h==null)return{p,sc:null,v:st.src.dem==="no"?"Ketinggian belum ada":"Menunggu ketinggian",c:"w",why:[],est};
+  if(p.ec){
+    if(T==null||R==null)return{p,sc:null,v:st.src.iklim==="no"?"Data iklim tidak tersedia":"Menunggu data iklim",c:"w",why:[],est};
     const e=p.ec,ts=ramp(T,...e.t),rs=ramp(R,...e.r);
     const ker=e.kerabat?` (angka dari jenis kerabat ${e.sp})`:"";
     why.push(`Suhu ± ${dec(T)} °C; optimum EcoCrop ${dec(e.t[1],0)} – ${dec(e.t[2],0)} °C${ts===1?"":ts===0?", di luar batas":", mendekati batas"}${ker}.`);
@@ -156,26 +206,33 @@ function nilai(p){
     sc=rentang(h,q.el[0],q.el[1],q.op[0],q.op[1],250);
     why.push(`Belum ada di EcoCrop; dinilai dari perkiraan rentang ${fmt(q.el[0])} – ${fmt(q.el[1])} mdpl.`);
   }
-  if(p.lokal){const[a,b]=p.lokal.el;if(h<a||h>b){const d=h<a?a-h:h-b;sc*=Math.max(0,1-d/500);why.push(`Di luar anjuran ${p.lokal.ket.split(":")[0]} ${fmt(a)} – ${fmt(b)} mdpl.`);}}
-  if(p.bulanKering){const bk=bulanKering();if(bk!=null&&(bk<p.bulanKering[0]||bk>p.bulanKering[1]))why.push(`${bk} bulan kering per tahun; Kementan menganjurkan ${p.bulanKering[0]} – ${p.bulanKering[1]} bulan agar pembungaan serempak.`);}
-  const sp=SLOPE[st.slope].p;
-  if(sp>=2&&p.st>=4){sc-=sp===3?25:10;why.push(sp===3?"Lereng di atas 45%: sebaiknya tetap berhutan; budidaya perlu teras bangku.":"Lereng curam: perlu teras individu dan rorak.");}
-  if(sp>=2&&p.st<=2){sc=Math.min(100,sc+5);why.push("Perakaran dalam membantu menahan lereng.");}
-  if(sp===1&&p.st>=4)why.push("Lereng sedang: tanam mengikuti kontur.");
-  const iz=izin(p);if(iz.t)why.push(iz.t);
+  if(p.lokal){const[a,b]=p.lokal.el;if(h<a||h>b){const d=h<a?a-h:h-b;sc*=Math.max(0,1-d/500);why.push(`Di luar anjuran ${p.lokal.ket.split(":")[0]} untuk ${p.nm.toLowerCase()}, ${fmt(a)} – ${fmt(b)} mdpl.`);}}
+  if(p.bulanKering){const bk=bulanKering();if(bk!=null&&(bk<p.bulanKering[0]||bk>p.bulanKering[1]))why.push(`${bk} bulan kering per tahun; Kementan menganjurkan ${p.bulanKering[0]} – ${p.bulanKering[1]} bulan untuk ${p.nm.toLowerCase()} agar pembungaan serempak.`);}
+  const kc=cahaya(p);sc*=kc.f;why.push(...kc.why);
+  const ks=kelasS();
+  if(ks){const sp=SLOPE[ks].p;
+    if(sp>=2&&p.st>=4){sc-=sp===3?25:10;why.push(sp===3?"Lereng di atas 45%: sebaiknya tetap berhutan; budidaya perlu teras bangku.":"Lereng curam: perlu teras individu dan rorak.");}
+    if(sp>=2&&p.st<=2){sc=Math.min(100,sc+5);why.push("Perakaran dalam membantu menahan lereng.");}
+    if(sp===1&&p.st>=4)why.push("Lereng sedang: tanam mengikuti kontur.");}
+  let tolak=false;
+  if(diKawasan()){
+    if(p.kons==="invasif"){tolak=true;why.push("Jenis asing yang dapat menyebar; tidak dianjurkan di kawasan lindung.");}
+    else if(p.kons==="eksotik")why.push("Jenis asing; di kawasan lindung perlu persetujuan pengelola.");
+  }else if(p.kons==="invasif")why.push("Jenis asing yang dapat menyebar: tanam terkendali dan jauh dari batas hutan.");
   sc=Math.round(Math.max(0,Math.min(100,sc)));
   let v,c;
-  if(iz.ok==="tidak"){v="Tidak diizinkan";c="x";}
+  if(tolak){v="Tidak dianjurkan di kawasan lindung";c="x";}
   else if(sc>=80){v="Sangat cocok";c="a";}else if(sc>=60){v="Cocok";c="b";}else if(sc>=40){v="Marginal";c="c";}else{v="Tidak cocok";c="d";}
-  if(iz.ok==="syarat"&&"abc".includes(c))v+=", bersyarat";
-  return{p,sc,v,c,why,iz,est};
+  return{p,sc,v,c,why,est};
 }
 function kandidat(){
-  const m=st.mode;
-  return PL.filter(p=>m==="kebun"?p.tags.includes("kebun"):(p.tags.includes("hutan")||p.tags.includes("penaung")||p.tags.includes("mpts")))
-    .map(nilai).sort((a,b)=>(a.c==="x")-(b.c==="x")||b.sc-a.sc||(a.p.kons!=="asli")-(b.p.kons!=="asli")||(a.p.kons==="invasif")-(b.p.kons==="invasif"));
+  const ada=new Set(st.ada),A=adaList(),top=A.length?Math.min(...A.map(a=>a.st)):9;
+  const ok=p=>st.arah==="hutan"?p.jenis==="kebun":(p.jenis!=="kebun"||p.tags.includes("mpts")||p.st>top);
+  const rank={a:0,b:0,c:0,d:0,w:1,x:2};
+  return PL.filter(p=>!ada.has(p.id)&&ok(p)).map(nilai)
+    .sort((a,b)=>rank[a.c]-rank[b.c]||(b.sc||0)-(a.sc||0)||(a.p.kons!=="asli")-(b.p.kons!=="asli")||(a.p.kons==="invasif")-(b.p.kons==="invasif"));
 }
-const pilih=L=>L.filter(x=>x.c!=="x"&&x.sc>=60);
+const pilih=L=>L.filter(x=>"ab".includes(x.c));
 
 /* ---------- tampilan ---------- */
 function seg(el,items,cur,fn){
@@ -184,44 +241,72 @@ function seg(el,items,cur,fn){
 }
 function controls(){
   const L=st.lok;
-  seg($("sites"),LOK.map(s=>[s.id,s.nama]).concat([["titik","Titik lain"]]),L.id,k=>{
-    if(k==="titik"){if(L.id!=="titik")titikBaru(L.lat,L.lon,"titik di sekitar "+L.nama);$("q").focus();return;}
-    if(k!==L.id)pilihLokasi(LOK.find(s=>s.id===k));});
-  $("custom").classList.toggle("hidden",L.id!=="titik");
-  if(L.id==="titik"){$("lat").value=dec(L.lat,5);$("lon").value=dec(L.lon,5);}
-  seg($("modes"),Object.entries(MODE),st.mode,k=>{st.mode=k;render();});
-  $("ask").textContent=L.tanya||(st.mode==="kebun"?"Tanaman perkebunan apa yang cocok di bawah tegakan hutan di titik ini?":"Pohon hutan apa yang cocok ditambahkan ke kebun kopi di titik ini?");
-  $("blkwrap").classList.toggle("hidden",!L.konservasi&&L.id!=="titik");
-  const bl=Object.entries(BLOK).map(([k,b])=>[k,b.nama]);
-  if(L.id==="titik")bl.unshift(["luar","Di luar kawasan konservasi"]);
-  seg($("bloks"),bl,L.konservasi?st.blok:"luar",k=>{if(L.id==="titik")L.konservasi=k!=="luar";if(k!=="luar")st.blok=k;render();});
-  $("blknote").textContent=L.konservasi?(st.blokFile?st.blokFile+" ":"")+BLOK[st.blok].ket:"Penilaian tidak dibatasi aturan blok.";
-  const r=$("elev"),e=st.env;
-  const lo=Math.floor(Math.min(e.gridMin??st.elev-200,st.elev)/10)*10,hi=Math.ceil(Math.max(e.gridMax??st.elev+200,st.elev)/10)*10;
-  r.min=lo;r.max=hi;r.value=st.elev;
-  $("elevv").textContent=fmt(st.elev)+" mdpl";
-  seg($("slopes"),Object.entries(SLOPE).map(([k,s])=>[k,s.nm]),st.slope,k=>{st.slope=k;st.slopeUser=true;render();});
+  $("lahanwrap").classList.toggle("hidden",!L);$("adawrap").classList.toggle("hidden",!L);
+  if(!L)return;
+  $("lat").placeholder="Lintang: "+dec(L.lat,5);$("lon").placeholder="Bujur: "+dec(L.lon,5);
+  $("melev").placeholder=st.env.elev!=null?`Ketinggian: ${fmt(st.env.elev)} mdpl`:"Ketinggian, mdpl";
+  $("mslope").placeholder=st.env.lereng!=null?`Kemiringan: ${fmt(st.env.lereng)}%`:"Kemiringan, %";
+  $("mannote").textContent=st.src.dem==="no"&&st.man.elev==null
+    ?"Ketinggian dan kemiringan belum terbaca otomatis. Isi angka yang diketahui agar penilaian bisa berjalan."
+    :"Bila angka otomatis berbeda dari kondisi lapangan, isi angka yang diketahui. Kotak yang dikosongkan tetap memakai angka otomatis.";
+  const t=st.env.tutupan;
+  let det;
+  if(st.src.tutupan==="wait")det="Membaca tutupan lahan dari ESA WorldCover…";
+  else if(t){
+    const bag=t.urut.slice(0,3).map(x=>`${WC[x.k]||"kelas "+x.k} ${Math.round(100*x.c/t.total)}%`).join(", ");
+    det=`Tutupan sekitar titik (± 130 m): ${bag}. `+(t.pohon>=0.5?"Didominasi pohon, jadi dianggap hutan. Tutupan pohon juga mencakup kebun pohon seperti kopi bernaungan, karet atau sawit, jadi pilih yang sesuai.":t.bangunan>=0.5?"Didominasi bangunan; pastikan titiknya tepat di lahan.":"Bukan didominasi pohon, jadi dianggap kebun atau lahan budidaya. Pilih yang sesuai bila berbeda.");
+  }else det="Tutupan lahan tidak terbaca otomatis. Pilih jenis lahannya.";
+  $("det").textContent=det;
+  seg($("arah"),Object.entries(ARAH),st.arah,k=>{st.arahUser=true;st.adaUser=false;st.arah=k;st.ada=adaAwal(k);st.semua=false;render();});
+  $("chips").innerHTML=adaList().map(p=>`<button type="button" data-id="${esc(p.id)}" aria-label="Hapus ${esc(p.nm)}">${esc(p.nm)}<span aria-hidden="true">×</span></button>`).join("")||`<span class="mannote">Belum ada yang dipilih.</span>`;
+  $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.ada=st.ada.filter(x=>x!==b.dataset.id);st.adaUser=true;render();};
+  const pil=new Set(st.ada),grp=(j,lbl)=>`<optgroup label="${esc(lbl)}">${PL.filter(p=>p.jenis===j&&!pil.has(p.id)).sort((a,b)=>a.nm.localeCompare(b.nm,"id")).map(p=>`<option value="${esc(p.id)}">${esc(p.nm)}</option>`).join("")}</optgroup>`;
+  const um=Object.values(UMUM).filter(u=>!pil.has(u.id)).map(u=>`<option value="${u.id}">${esc(u.nm)}</option>`).join("");
+  $("adasel").innerHTML=`<option value="">Tambah tanaman yang sudah ada…</option>`+(um?`<optgroup label="Belum tahu jenisnya">${um}</optgroup>`:"")+grp("kebun","Tanaman perkebunan")+grp("hutan","Pohon hutan")+grp("penaung","Penaung");
 }
-const LBL={ok:["ok","langsung"],snap:["snap","cuplikan"],no:["no","tidak tersedia"],wait:["wait","memuat"],none:["no","tidak tersedia"]};
+/* jenis yang diketahui menggantikan isian umum yang sama golongannya */
+$("adasel").addEventListener("change",e=>{
+  const v=e.target.value;if(!v)return;const p=tanaman(v);
+  if(!st.ada.includes(v)){
+    if(!UMUM[v]&&p.jenis!=="penaung"){const g=p.jenis==="kebun"?"_kebun":"_hutan";st.ada=st.ada.filter(x=>x!==g);}
+    st.ada.push(v);
+  }
+  st.adaUser=true;render();
+});
+
+const LBL={ok:["ok","langsung"],no:["no","tidak tersedia"],wait:["wait","memuat"],none:["no","belum"]};
 function status(){
-  const n={dem:"Ketinggian dan lereng",iklim:"Iklim",tanah:"Tanah",gbif:"Serangga"};
+  if(!st.lok){$("status").innerHTML="";return;}
+  const n={dem:"Ketinggian dan lereng",iklim:"Iklim",tanah:"Tanah",tutupan:"Tutupan lahan",kawasan:"Kawasan lindung",gbif:"Serangga"};
   $("status").innerHTML=Object.entries(n).map(([k,t])=>{const[c,w]=LBL[st.src[k]||"none"];return`<span class="${c}">${t}: ${w}</span>`;}).join("");
 }
-function tag(k){const s=st.src[k];return s==="ok"?`<span class="tag t-live">data langsung</span>`:s==="snap"?`<span class="tag t-est">cuplikan ${esc(st.lok.cuplikan.tanggal)}</span>`:"";}
+const tagLive=k=>st.src[k]==="ok"?`<span class="tag t-live">data langsung</span>`:"";
+const tagMan=`<span class="tag t-est">isian manual</span>`;
 function facts(){
-  const L=st.lok,e=st.env,T=suhu(st.elev),R=hujanTahunan(),bk=bulanKering();
+  const L=st.lok,e=st.env,h=E(),T=suhu(h),R=hujanTahunan(),bk=bulanKering(),s=S();
   $("kondt").textContent="Kondisi "+L.lengkap;
   const F=[];
-  if(e.elev!=null)F.push(["Ketinggian titik",`${fmt(e.elev)} mdpl`,`Sekitar titik: ${fmt(e.gridMin)} – ${fmt(e.gridMax)} mdpl`,tag("dem")]);
-  if(e.lereng!=null)F.push(["Kemiringan lereng",`± ${fmt(e.lereng)}%`,SLOPE[kelasLereng(e.lereng)].nm+"; diukur dari DEM 90 m",tag("dem")]);
-  if(T!=null)F.push(["Suhu rata-rata",`${dec(T)} °C`,`Pada ${fmt(st.elev)} mdpl, dikoreksi dari grid NASA POWER`,tag("iklim")]);
-  if(R!=null)F.push(["Curah hujan",`± ${fmt(R)} mm/thn`,`${bk} bulan kering (di bawah 60 mm), rata-rata 2001 – 2025`,tag("iklim")]);
+  F.push(["Koordinat",`${dec(L.lat,5)}, ${dec(L.lon,5)}`,L.lengkap,L.manual?tagMan:""]);
+  if(st.man.elev!=null)F.push(["Ketinggian titik",`${fmt(h)} mdpl`,e.elev!=null?`Angka otomatis ${fmt(e.elev)} mdpl`:"Diisi sendiri",tagMan]);
+  else if(e.elev!=null)F.push(["Ketinggian titik",`${fmt(e.elev)} mdpl`,`Sekitar titik: ${fmt(e.gridMin)} – ${fmt(e.gridMax)} mdpl`,tagLive("dem")]);
+  else F.push(["Ketinggian titik",st.src.dem==="wait"?"Memuat…":"Belum ada",st.src.dem==="wait"?"Menghubungi Open-Meteo":"Isi lewat bagian Isi angka sendiri",""]);
+  if(st.man.lereng!=null)F.push(["Kemiringan lereng",`± ${fmt(s)}%`,SLOPE[kelasLereng(s)].nm+(e.lereng!=null?`; angka otomatis ${fmt(e.lereng)}%`:""),tagMan]);
+  else if(e.lereng!=null)F.push(["Kemiringan lereng",`± ${fmt(e.lereng)}%`,SLOPE[kelasLereng(e.lereng)].nm+"; diukur dari DEM 90 m",tagLive("dem")]);
+  if(T!=null)F.push(["Suhu rata-rata",`${dec(T)} °C`,`Pada ${fmt(h)} mdpl, dikoreksi dari grid NASA POWER`,tagLive("iklim")]);
+  else F.push(["Suhu dan hujan",st.src.iklim==="wait"?"Memuat…":st.src.iklim==="no"?"Tidak tersedia":"Menunggu ketinggian",st.src.iklim==="no"?"NASA POWER tidak dapat dihubungi; muat ulang halaman nanti":st.src.iklim==="wait"?"Menghubungi NASA POWER":"Suhu dihitung dari ketinggian titik",""]);
+  if(R!=null)F.push(["Curah hujan",`± ${fmt(R)} mm/thn`,`${bk} bulan kering (di bawah 60 mm), rata-rata 2001 – 2025`,tagLive("iklim")]);
   const t=e.tanah;
-  if(t)F.push(["Tanah",t.wrb||"pH "+dec(t.phh2o),`pH ${dec(t.phh2o)}${t.clay!=null?", liat "+fmt(t.clay)+"%":""}${t.soc!=null?", C-organik "+fmt(t.soc)+" g/kg":""}; hasil model 250 m`,tag("tanah")]);
-  else F.push(["Tanah",st.src.tanah==="wait"?"Memuat…":"Tidak tersedia",st.src.tanah==="wait"?"Menghubungi SoilGrids":`Layanan SoilGrids sedang dijeda. Lihat petanya di soilgrids.org`,""]);
-  if(e.gbifTotal!=null)F.push(["Catatan serangga GBIF",fmt(e.gbifTotal),"Dalam radius 25 km",tag("gbif")]);
-  (L.fakta||[]).forEach(f=>F.push([f.k,f.v,f.n||"",`<span class="tag t-src">bersumber</span>`]));
-  if(!F.length)F.push(["Data",st.src.dem==="wait"?"Memuat…":"Belum ada","Menghubungi layanan data terbuka",""]);
+  if(t)F.push(["Tanah",t.wrb||"pH "+dec(t.phh2o),`pH ${dec(t.phh2o)}${t.clay!=null?", liat "+fmt(t.clay)+"%":""}${t.soc!=null?", C-organik "+fmt(t.soc)+" g/kg":""}; hasil model 250 m`,tagLive("tanah")]);
+  else F.push(["Tanah",st.src.tanah==="wait"?"Memuat…":"Tidak tersedia",st.src.tanah==="wait"?"Menghubungi SoilGrids":"Layanan SoilGrids sedang dijeda. Lihat petanya di soilgrids.org",""]);
+  const tc=e.tutupan;
+  if(tc){const u=tc.urut[0];F.push(["Tutupan lahan",kapital(WC[u.k]||"kelas "+u.k)+` ${Math.round(100*u.c/tc.total)}%`,`ESA WorldCover 2021, ${tc.total} titik contoh dalam ± 130 m`,tagLive("tutupan")]);}
+  else F.push(["Tutupan lahan",st.src.tutupan==="wait"?"Memuat…":"Tidak tersedia",st.src.tutupan==="wait"?"Menghubungi Planetary Computer":"Pilih jenis lahan secara manual",""]);
+  const kw=e.kawasan,iucn=x=>x.iucn_cat&&!/not/i.test(x.iucn_cat)?"IUCN "+x.iucn_cat:"";
+  if(kw){
+    if(kw.di.length)F.push(["Kawasan lindung",kw.di[0].name,[kw.di[0].desig,iucn(kw.di[0])].filter(Boolean).join(", ")+"; menurut WDPA",tagLive("kawasan")]);
+    else F.push(["Kawasan lindung","Tidak tercatat",(kw.dekat.length?`Dalam 3 km ada ${kw.dekat.map(x=>x.name).slice(0,2).join(" dan ")}. `:"")+"WDPA belum memuat banyak hutan lindung dan hutan produksi di Indonesia; cek peta kawasan hutan KLHK.",tagLive("kawasan")]);
+  }else F.push(["Kawasan lindung",st.src.kawasan==="wait"?"Memuat…":"Tidak tersedia",st.src.kawasan==="wait"?"Menghubungi WDPA":"WDPA tidak dapat dihubungi; cek peta kawasan hutan KLHK",""]);
+  if(e.gbifTotal!=null)F.push(["Catatan serangga GBIF",fmt(e.gbifTotal),"Dalam radius 25 km",tagLive("gbif")]);
   $("facts").innerHTML=F.map(([k,v,n,tg])=>`<div class="fact"><span>${esc(k)}</span><b>${esc(v)}</b><span>${esc(n)}</span> ${tg}</div>`).join("");
   rain();
 }
@@ -236,26 +321,34 @@ function rain(){
   $("rain").innerHTML=`<h3>Hujan bulanan (mm)</h3><p class="lead2" style="margin:4px 0 0">Garis putus-putus 60 mm adalah batas bulan kering; batang cokelat menandai bulan kering.</p>`+s;
 }
 function list(Lr){
-  const L=st.lok;
-  $("rect").textContent=st.mode==="kebun"?"Tanaman perkebunan yang cocok":"Pohon hutan dan penaung untuk kebun kopi";
-  $("recl").textContent=(st.mode==="kebun"
-    ?`Dinilai untuk titik ${fmt(st.elev)} mdpl${L.konservasi?` di blok ${BLOK[st.blok].nama.toLowerCase()}`:""}. Tegakan ${L.tegakan.join(", ").toLowerCase()} yang ada menjadi naungannya.`
-    :`Dinilai untuk titik ${fmt(st.elev)} mdpl. Kopi yang ada tetap di lapisan perdu; daftar ini mengisi lapisan di atasnya.`)+(suhu(st.elev)==null?" Data iklim belum termuat, jadi penilaian memakai perkiraan ketinggian saja.":"");
-  const col={a:"var(--ok)",b:"var(--leaf)",c:"var(--ochre)",d:"var(--no)",x:"var(--no)"};
-  $("list").innerHTML=Lr.map(x=>`<div class="row ${x.c==="x"?"x":""}">
-<div class="nm"><b>${esc(x.p.nm)}</b><i>${esc(x.p.lt)} · ${esc(STR[x.p.st].nm.toLowerCase())}</i>${x.est||(x.p.ec&&x.p.ec.kerabat)?` <span class="tag t-est">${x.est?"perkiraan":"data kerabat"}</span>`:""}</div>
-<div class="why">${esc(x.p.fn)}<div class="bar"><i style="width:${x.c==="x"?0:x.sc}%;background:${col[x.c]}"></i></div><ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
-<div class="vd v-${x.c}">${x.c==="x"?"":x.sc+"<br>"}${esc(x.v)}</div></div>`).join("");
+  const A=adaList(),h=E();
+  $("rect").textContent=st.arah==="hutan"?"Tanaman perkebunan yang cocok di hutan ini":"Tanaman untuk menjadikan kebun ini agroforestri";
+  $("recl").textContent=(h==null?"Penilaian menunggu ketinggian titik. ":`Dinilai untuk titik ${fmt(h)} mdpl. `)
+    +(A.length?`Tanaman yang sudah ada: ${sebut(A)}. `:"Belum ada tanaman yang dipilih sebagai tanaman yang sudah ada, jadi cahaya tidak ikut dinilai. ")
+    +(st.arah==="hutan"?"Tegakan menjadi atap; daftar ini mengisi lapisan di bawah dan di celahnya.":"Daftar ini mengisi lapisan tajuk yang masih kosong, di atas maupun di bawah tanaman yang ada.")
+    +(diKawasan()?" Titik ini berada di kawasan lindung, lihat catatan di bawah.":"");
+  const col={a:"var(--ok)",b:"var(--leaf)",c:"var(--ochre)",d:"var(--no)",x:"var(--no)",w:"var(--mut)"};
+  const tampil=st.semua?Lr:Lr.filter(x=>"abcw".includes(x.c));
+  const sisa=Lr.length-tampil.length;
+  $("list").innerHTML=tampil.map(x=>`<div class="row ${x.c==="x"?"x":""}">
+<div class="nm"><b>${esc(x.p.nm)}</b><i>${esc(x.p.lt)} · ${esc(JENIS[x.p.jenis].toLowerCase())} · ${esc(STR[x.p.st].nm.toLowerCase())}</i>${x.est||(x.p.ec&&x.p.ec.kerabat)?` <span class="tag t-est">${x.est?"perkiraan":"data kerabat"}</span>`:""}</div>
+<div class="why">${esc(x.p.fn)}<div class="bar"><i style="width:${x.sc==null||x.c==="x"?0:x.sc}%;background:${col[x.c]}"></i></div><ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+<div class="vd v-${x.c}">${x.sc==null||x.c==="x"?"":x.sc+"<br>"}${esc(x.v)}</div></div>`).join("")||`<p>Semua tanaman di daftar dinilai tidak cocok di titik ini.</p>`;
+  const b=$("more");
+  b.classList.toggle("hidden",!st.semua&&sisa===0);
+  b.textContent=st.semua?"Sembunyikan yang tidak cocok":`Tampilkan ${sisa} tanaman lain yang tidak cocok`;
 }
+$("more").addEventListener("click",()=>{st.semua=!st.semua;list(kandidat());});
 function plan(Lr){
-  const L=st.lok,P=pilih(Lr);
-  const by=[1,2,3,4,5].map(i=>P.filter(x=>x.p.st===i).map(x=>x.p));
-  if(st.mode==="kebun")by[1].unshift({nm:"Tegakan yang ada ("+L.tegakan.join(", ").toLowerCase()+")",jr:"dipertahankan"});
-  else by[3].unshift({nm:"Kopi yang ada",jr:"2,5 × 2,5 m, dipertahankan"});
-  $("polal").textContent=st.mode==="kebun"
-    ?"Tegakan hutan tetap menjadi atap. Komoditas ditanam di celah dan di bawahnya, sehingga cahaya yang sampai ke kopi sekitar 30 – 50%, sesuai anjuran Kementan."
-    :"Kebun kopi diubah bertahap: penaung sementara lebih dulu, lalu penaung tetap, lalu pohon kayu dan pohon asli di batas kebun dan lereng curam. Kementan menganjurkan 200 – 500 pohon kayu per hektare.";
-  $("plan").innerHTML=[1,2,3,4,5].map(i=>`<div><b>${STR[i].nm} · ${STR[i].r}</b>${by[i-1].length?by[i-1].map(p=>`${esc(p.nm)}: ${esc(p.jr)}`).join("<br>"):`<span style="color:var(--mut)">Belum ada yang cocok pada setelan ini</span>`}</div>`).join("");
+  const P=pilih(Lr),A=adaList();
+  const by=[1,2,3,4,5].map(i=>A.filter(a=>a.st===i).map(a=>({nm:a.nm,jr:"sudah ada, dipertahankan"})).concat(P.filter(x=>x.p.st===i).slice(0,4).map(x=>x.p)));
+  const silau=A.filter(a=>a.teduh!=null&&a.teduh<=1);
+  $("polal").textContent=(st.arah==="hutan"
+    ?"Tegakan hutan tetap menjadi atap. Tanaman perkebunan yang tahan naungan ditanam di bawahnya, dan yang butuh lebih banyak cahaya di celah atau bukaan tajuk, tanpa menebang tegakan."
+    :"Kebun diubah bertahap: penaung sementara atau penambat nitrogen lebih dulu, lalu pohon serbaguna dan pohon kayu di batas kebun dan lereng curam, sehingga lapisan tajuk yang kosong terisi.")
+    +(silau.length?` ${kapital(sebut(silau))} butuh cahaya penuh menurut EcoCrop, jadi pohon tinggi ditempatkan di batas atau dengan jarak lebar.`:"")
+    +" Tiap lapisan menampilkan paling banyak empat tanaman baru dengan nilai tertinggi.";
+  $("plan").innerHTML=[1,2,3,4,5].map(i=>`<div><b>${STR[i].nm} · ${STR[i].r}</b>${by[i-1].length?by[i-1].map(p=>`${esc(p.nm)}: ${esc(p.jr)}`).join("<br>"):`<span style="color:var(--mut)">Belum ada yang cocok</span>`}</div>`).join("");
 }
 function serLi(i){
   const g=i.sci&&st.gbif[i.sci];
@@ -270,17 +363,21 @@ function bugs(Lr){
   $("bugsum").innerHTML=`<div><b>${P.length}</b>tanaman direkomendasikan</div><div><b style="color:var(--red)">${pests.size}</b>jenis hama yang perlu dipantau</div><div><b style="color:var(--teal)">${lebah}</b>tanaman yang membantu lebah</div>`;
   $("bugs").innerHTML=P.length?P.map(x=>`<div class="bug"><h3>${esc(x.p.nm)}</h3>
 <div class="pest"><div class="h">Hama yang perlu diwaspadai</div><ul>${x.p.pe.map(serLi).join("")}</ul></div>
-<div class="ben"><div class="h">Serangga yang ikut terbantu</div><ul>${x.p.be.map(serLi).join("")}</ul></div></div>`).join(""):`<p>Tidak ada tanaman yang lolos pada setelan ini.</p>`;
+<div class="ben"><div class="h">Serangga yang ikut terbantu</div><ul>${x.p.be.map(serLi).join("")}</ul></div></div>`).join(""):`<p>Belum ada tanaman yang direkomendasikan.</p>`;
   const t=st.env.gbifTop;
   $("topbugs").innerHTML=t&&t.length?`<ol class="top">${t.map(x=>`<li><a href="https://www.gbif.org/species/${encodeURIComponent(x.key)}" target="_blank" rel="noopener"><i>${esc(x.sci)}</i></a>${x.nama?" · "+esc(x.nama):""} <span class="cnt">${esc([x.ordo,x.fam].filter(Boolean).join(", "))} · ${fmt(x.n)} catatan</span></li>`).join("")}</ol>`
-    :`<p class="lead2">${st.src.gbif==="wait"?"Memuat dari GBIF…":"Daftar jenis dimuat langsung dari GBIF saat halaman dibuka di internet."}${st.env.gbifTotal!=null?` Jumlah catatan serangga dalam 25 km: ${fmt(st.env.gbifTotal)}.`:""}</p>`;
+    :`<p class="lead2">${st.src.gbif==="wait"?"Memuat dari GBIF…":"GBIF tidak dapat dihubungi saat ini."}</p>`;
 }
 function rules(){
-  const L=st.lok;
-  if(!L.konservasi){$("rulesbox").innerHTML=`<p class="lead2">Titik ini dinilai sebagai lahan budidaya, jadi penilaian tidak dibatasi blok kawasan. Bila kebun berada di kawasan hutan negara (Perhutani atau hutan lindung), skema perhutanan sosial berlaku dan pilihan jenis perlu disesuaikan dengan izinnya.</p>`;return;}
-  $("rulesbox").innerHTML=`<p class="lead2">Di kawasan pelestarian alam, kecocokan iklim saja belum cukup. Alat ini menyaring tiap tanaman menurut blok yang dipilih.</p>
-<div class="rules">${Object.entries(BLOK).map(([k,b])=>`<div class="rule ${k===st.blok?"on":""}"><h3>${esc(b.nama)}</h3><p style="margin-top:6px">${esc(b.ket)}</p></div>`).join("")}</div>
-<div class="warn"><b>Yang belum terverifikasi.</b> Batas blok tidak tersedia sebagai data terbuka, jadi pilih blok secara manual atau simpan berkas batas blok di <code>data/blok-djuanda.geojson</code>. Kemitraan di blok pemanfaatan taman hutan raya disebut dalam Permen LHK P.83/2016 Pasal 43, yang sudah diganti Permen LHK No. 9 Tahun 2021. Cocokkan dengan pengelola kawasan sebelum dipakai untuk keputusan.</div>`;
+  const on=diKawasan();$("aturan").classList.toggle("hidden",!on);if(!on)return;
+  const k=st.env.kawasan.di,ket=x=>[x.desig,x.iucn_cat&&!/not/i.test(x.iucn_cat)?"kategori IUCN "+x.iucn_cat:""].filter(Boolean).join(", ");
+  $("rulesbox").innerHTML=`<p class="lead2" style="margin-top:6px">Menurut WDPA, titik ini berada di dalam ${k.map(x=>`<b>${esc(x.name)}</b>${ket(x)?` (${esc(ket(x))})`:""}`).join(" dan ")}${k[0].mang_auth&&!/not/i.test(k[0].mang_auth)?`, dikelola ${esc(k[0].mang_auth)}`:""}.</p>
+<ul class="lead2">
+<li>Di kawasan konservasi dan hutan lindung, kecocokan iklim saja belum cukup: penanaman mengikuti zonasi atau blok pengelolaan dan izin pengelola kawasan.</li>
+<li>Jenis asing yang dapat menyebar, seperti kaliandra dan lamtoro, tidak dianjurkan. Jenis asing lain diberi catatan perlu persetujuan pengelola, dan jenis asli diutamakan.</li>
+<li>Untuk taman hutan raya, kemitraan kehutanan di blok pemanfaatan disebut dalam Permen LHK P.83/2016 Pasal 43, yang telah diganti Permen LHK No. 9 Tahun 2021.</li>
+<li>Batas zonasi atau blok tiap kawasan belum tersedia sebagai data terbuka, jadi halaman ini tidak menentukan blok titik ini. Cocokkan dengan pengelola kawasan sebelum menanam.</li>
+</ul>`;
 }
 function sumber(){
   $("dstab").innerHTML=`<tr><th>Layanan</th><th>Dipakai untuk</th><th>Lisensi</th><th>Batas</th></tr>`+SUM.layanan.map(s=>`<tr><td><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.nama)}</a><br><span class="cnt">${esc(s.data)}</span></td><td>${esc(s.isi)}</td><td>${esc(s.lisensi)}</td><td>${esc(s.batas)}</td></tr>`).join("");
@@ -291,17 +388,19 @@ function sumber(){
 /* ---------- penampang lanskap ---------- */
 const svg=$("scape");
 function draw(){
-  if(!st.lok)return;
-  const L=st.lok,P=pilih(kandidat());
   const W=svg.clientWidth||700,H=svg.clientHeight||440;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  const gy=H-58,mpx=(gy-120)/42,drop={sangat:120,curam:90,sedang:50,landai:12}[st.slope];
+  if(!st.lok){
+    svg.innerHTML=`<rect width="${W}" height="${H}" fill="#0d2c1f"/><text x="${W/2}" y="${H/2-10}" text-anchor="middle" fill="#cfe3d6" font-size="18" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="${H/2+18}" text-anchor="middle" fill="#cfe3d6" fill-opacity=".75" font-size="15" font-family="Source Sans 3,sans-serif">Penampang lanskap muncul setelah lokasi dipilih</text>`;
+    $("scapecap").textContent="";return;
+  }
+  const P=pilih(kandidat()),ks=kelasS()||"sedang",h=E(),A=adaList();
+  const gy=H-58,mpx=(gy-120)/42,drop={sangat:120,curam:90,sedang:50,landai:12}[ks];
   const ground=x=>gy-30+drop*(x/W-0.5)-6*Math.sin(x/90);
   const items=[];
-  if(st.mode==="kebun")L.tegakan.forEach((n,i)=>items.push({nm:n,st:i===2?1:2,h:i===2?38:24,f:i===0&&/pinus/i.test(n)?"pinus":"tinggi",old:true}));
-  else items.push({nm:L.tegakan[0]||"Kopi",st:4,h:3,f:"kopi",old:true},{nm:"",st:4,h:3,f:"kopi",old:true,nolab:true});
-  const room=W<560?5:8;
-  [...P].sort((a,b)=>b.sc-a.sc).slice(0,Math.max(0,room-items.length)).forEach(x=>items.push({nm:x.p.nm,st:x.p.st,h:x.p.h,f:x.p.f}));
+  A.forEach(a=>{const n=a.st>=4||a.id==="_hutan"?2:1;for(let k=0;k<n;k++)items.push({nm:a.pendek||a.nm,st:a.st,h:a.h,f:a.f,old:true,nolab:k>0});});
+  const room=W<560?6:9,baru=[...P].sort((a,b)=>b.sc-a.sc).slice(0,Math.max(0,room-items.length));
+  baru.forEach(x=>items.push({nm:x.p.nm,st:x.p.st,h:x.p.h,f:x.p.f}));
   const tall=items.filter(i=>i.st<=2),low=items.filter(i=>i.st>2),seq=[];
   while(tall.length||low.length){if(tall.length)seq.push(tall.shift());if(low.length)seq.push(low.shift());if(low.length&&!tall.length)seq.push(low.shift());}
   const step=(W-70)/Math.max(seq.length,1);
@@ -313,9 +412,10 @@ function draw(){
   const labs=[];
   seq.forEach((it,i)=>{const x=45+step*(i+0.5),y=ground(x),hp=Math.max(it.h*mpx,14);s+=glyph(it.f,x,y,hp,it.old);if(!it.nolab)labs.push({x,y:it.st<=2?y-hp-8:y-hp-10-(i%4===1?20:0),t:it.nm,old:it.old});});
   labs.forEach(l=>{s+=`<text x="${l.x}" y="${Math.max(16,l.y)}" text-anchor="middle" fill="${l.old?"#cfe3d6":"#fff"}" font-size="14" font-weight="700" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="#0d2c1f" stroke-width="4">${esc(l.t)}${l.old?" (ada)":""}</text>`;});
-  s+=`<text x="${W-10}" y="${H-14}" text-anchor="end" fill="#f2e3c6" font-size="14" font-family="Source Sans 3,sans-serif">${esc(L.nama)} · ${fmt(st.elev)} mdpl · ${esc(SLOPE[st.slope].nm.toLowerCase())}</text>`;
+  const nm=st.lok.lengkap.split(",")[0];
+  s+=`<text x="${W-10}" y="${H-14}" text-anchor="end" fill="#f2e3c6" font-size="14" font-family="Source Sans 3,sans-serif">${esc(nm)}${h!=null?" · "+fmt(h)+" mdpl":""}${kelasS()?" · "+esc(SLOPE[ks].nm.toLowerCase()):""}</text>`;
   svg.innerHTML=s;
-  $("scapecap").textContent=P.length?`Penampang skematis: ${P.length} tanaman yang lolos penilaian, disusun menurut strata tajuk. Tinggi tanaman mengikuti skala meter di sisi kiri.`:"Tidak ada tanaman yang lolos penilaian pada setelan ini.";
+  $("scapecap").textContent=P.length?`Penampang skematis: tanaman yang sudah ada (pudar) dan ${baru.length} dari ${P.length} tanaman yang cocok, disusun menurut strata tajuk. Tinggi tanaman mengikuti skala meter di sisi kiri.`:h==null||st.src.iklim==="wait"?"Menunggu data ketinggian dan iklim.":"Belum ada tanaman yang lolos penilaian di titik ini.";
 }
 function glyph(f,x,y,h,old){
   let g=`<g opacity="${old?0.55:1}"><ellipse cx="${x+h*0.12}" cy="${y+4}" rx="${Math.max(10,h*0.22)}" ry="4" fill="#000" opacity=".25"/>`;
@@ -324,71 +424,61 @@ function glyph(f,x,y,h,old){
     g+=`<rect x="${x-Math.max(2,h*0.025)}" y="${cy}" width="${Math.max(4,h*0.05)}" height="${y-cy}" fill="#5b3b1d"/><ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3f8a55"/><path d="M${x+rx} ${cy} A ${rx} ${ry} 0 0 1 ${x-rx*0.3} ${cy+ry*0.95} Q ${x+rx*0.3} ${cy+ry*0.2} ${x+rx} ${cy} Z" fill="#2b6a3f"/><ellipse cx="${x-rx*0.35}" cy="${cy-ry*0.4}" rx="${rx*0.3}" ry="${ry*0.22}" fill="#7fc28a" opacity=".7"/>`;}
   else if(f==="palem"){g+=`<path d="M${x-3} ${y} Q ${x+4} ${y-h*0.5} ${x} ${y-h*0.82} L${x+4} ${y-h*0.82} Q ${x+8} ${y-h*0.5} ${x+3} ${y} Z" fill="#4a3220"/>`;const cx=x+2,cy=y-h*0.82;
     [-150,-120,-90,-60,-30,-170,-10].forEach((a,i)=>{const r=h*0.3,ex=cx+r*Math.cos(a*Math.PI/180),ey=cy+r*Math.sin(a*Math.PI/180)+r*0.35;g+=`<path d="M${cx} ${cy} Q ${(cx+ex)/2} ${Math.min(cy,ey)-r*0.25} ${ex} ${ey}" stroke="${i%2?"#3f8a55":"#5aa86e"}" stroke-width="5" fill="none" stroke-linecap="round"/>`;});}
-  else if(f==="kopi"){const r=Math.max(9,h*0.42);for(let k=-1;k<=1;k++){const bx=x+k*r*1.6;g+=`<rect x="${bx-1.5}" y="${y-r}" width="3" height="${r}" fill="#5b3b1d"/><ellipse cx="${bx}" cy="${y-r*1.2}" rx="${r}" ry="${r*0.9}" fill="#2f7a46"/><ellipse cx="${bx+r*0.3}" cy="${y-r*0.9}" rx="${r*0.6}" ry="${r*0.5}" fill="#245f37"/>`;for(let c=0;c<3;c++)g+=`<circle cx="${bx-r*0.4+c*r*0.4}" cy="${y-r*(0.8+0.25*(c%2))}" r="2.6" fill="#d9473b"/>`;}}
+  else if(f==="kopi"||f==="perdu"){const r=Math.max(9,h*0.42);for(let k=-1;k<=1;k++){const bx=x+k*r*1.6;g+=`<rect x="${bx-1.5}" y="${y-r}" width="3" height="${r}" fill="#5b3b1d"/><ellipse cx="${bx}" cy="${y-r*1.2}" rx="${r}" ry="${r*0.9}" fill="#2f7a46"/><ellipse cx="${bx+r*0.3}" cy="${y-r*0.9}" rx="${r*0.6}" ry="${r*0.5}" fill="#245f37"/>`;if(f==="kopi")for(let c=0;c<3;c++)g+=`<circle cx="${bx-r*0.4+c*r*0.4}" cy="${y-r*(0.8+0.25*(c%2))}" r="2.6" fill="#d9473b"/>`;}}
   else if(f==="rumpun"){for(let k=-4;k<=4;k++){const ex=x+k*h*0.12,ey=y-h*(0.7+0.3*Math.cos(k/2));g+=`<path d="M${x+k*2} ${y} Q ${x+k*h*0.05} ${(y+ey)/2} ${ex} ${ey}" stroke="${k%2?"#5aa86e":"#3f8a55"}" stroke-width="5" fill="none" stroke-linecap="round"/>`;}}
   return g+"</g>";
 }
 
-/* ---------- peta dan batas blok ---------- */
-let map=null,mark=null,blokLayer=null,blokGeo=null;
+/* ---------- peta ---------- */
+let map=null,mark=null;
 function siapkanPeta(){
-  if(typeof window.L==="undefined"||!window.L.map){$("map").classList.add("hidden");$("mapnote").textContent="Peta tidak dapat dimuat di sini. Pilih titik lain lewat pencarian nama tempat atau koordinat.";return;}
-  map=window.L.map("map",{scrollWheelZoom:false});
+  if(typeof window.L==="undefined"||!window.L.map){$("map").classList.add("hidden");$("mapnote").textContent="Peta tidak dapat dimuat di sini. Cari nama tempat atau isi koordinat lewat Isi angka sendiri.";return;}
+  map=window.L.map("map",{scrollWheelZoom:false}).setView([-6.95,107.6],8);
   window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">kontributor OpenStreetMap</a>'}).addTo(map);
   map.on("click",e=>titikBaru(e.latlng.lat,e.latlng.lng));
 }
-function petaKe(L){if(!map)return;const ll=[L.lat,L.lon];if(mark)mark.setLatLng(ll);else mark=window.L.marker(ll).addTo(map);map.setView(ll,L.id==="cikajang"?12:14);}
-function diDalam(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c;}return c;}
-function blokDi(lat,lon){
-  if(!blokGeo)return null;const pt=[lon,lat];
-  for(const f of blokGeo.features||[]){const g=f.geometry;if(!g)continue;const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
-    for(const p of polys)if(diDalam(pt,p[0])&&!p.slice(1).some(h=>diDalam(pt,h)))return String((f.properties||{}).blok||"").toLowerCase();}
-  return null;
-}
-async function muatBlok(L){
-  st.blokFile="";
-  const path=L.blokGeojson||(L.id==="titik"?"data/blok-djuanda.geojson":null);
-  if(!path)return;
-  try{if(!blokGeo)blokGeo=await getJSON(path,5000);}catch(e){blokGeo=null;return;}
-  if(map&&!blokLayer)blokLayer=window.L.geoJSON(blokGeo,{style:{color:"#f2c14e",weight:2,fillOpacity:0.08}}).bindTooltip(l=>String((l.feature.properties||{}).blok||"")).addTo(map);
-  const b=blokDi(L.lat,L.lon);
-  if(b&&BLOK[b]){st.blok=b;if(L.id==="titik")L.konservasi=true;st.blokFile=`Menurut berkas batas blok, titik ini berada di blok ${BLOK[b].nama.toLowerCase()}.`;render();}
-}
+function petaKe(L){if(!map)return;const ll=[L.lat,L.lon];if(mark)mark.setLatLng(ll);else mark=window.L.marker(ll).addTo(map);map.setView(ll,Math.max(map.getZoom(),13));}
 
-/* ---------- pencarian tempat ---------- */
-let lastQ=0;
+/* ---------- isian ---------- */
 $("findf").addEventListener("submit",async e=>{
   e.preventDefault();const q=$("q").value.trim();if(!q)return;
   if(Date.now()-lastQ<1100)return;lastQ=Date.now();
   $("hits").innerHTML=`<li style="color:#cfe3d6;font-size:15px">Mencari…</li>`;
+  const pakai=h=>{$("hits").innerHTML="";titikBaru(+h.lat,+h.lon,h.display_name.split(",").slice(0,3).join(","));};
   try{
-    const r=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=5&q=${encodeURIComponent(q)}`,10000);
-    $("hits").innerHTML=r.length?r.map((h,i)=>`<li><button type="button" data-i="${i}">${esc(h.display_name)}</button></li>`).join(""):`<li style="color:#cfe3d6;font-size:15px">Tidak ditemukan. Coba nama desa atau kecamatan.</li>`;
-    $("hits").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const h=r[+b.dataset.i];$("hits").innerHTML="";titikBaru(+h.lat,+h.lon,h.display_name.split(",").slice(0,3).join(","));};
-  }catch(err){$("hits").innerHTML=`<li style="color:#cfe3d6;font-size:15px">Pencarian tidak dapat dihubungi. Isi koordinat di bawah.</li>`;}
+    const r=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=5&accept-language=id&q=${encodeURIComponent(q)}`,10000);
+    if(r.length===1){pakai(r[0]);return;}
+    $("hits").innerHTML=r.length?r.map((h,i)=>`<li><button type="button" data-i="${i}">${esc(h.display_name)}</button></li>`).join(""):`<li style="color:#cfe3d6;font-size:15px">Tidak ditemukan. Coba nama kecamatan dengan kabupatennya, mis. Cikajang Garut.</li>`;
+    $("hits").onclick=ev=>{const b=ev.target.closest("button");if(b)pakai(r[+b.dataset.i]);};
+  }catch(err){$("hits").innerHTML=`<li style="color:#cfe3d6;font-size:15px">Pencarian tidak dapat dihubungi. Klik peta atau isi koordinat lewat Isi angka sendiri.</li>`;$("manual").open=true;}
 });
 $("coordf").addEventListener("submit",e=>{
-  e.preventDefault();const a=parseFloat($("lat").value.replace(",",".")),b=parseFloat($("lon").value.replace(",","."));
-  if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180)titikBaru(a,b);
+  e.preventDefault();const a=num($("lat").value),b=num($("lon").value);
+  if(a!=null&&b!=null&&Math.abs(a)<=90&&Math.abs(b)<=180){$("lat").value="";$("lon").value="";titikBaru(a,b,null,{manual:true});}
 });
-$("elev").addEventListener("input",e=>{st.elev=+e.target.value;$("elevv").textContent=fmt(st.elev)+" mdpl";facts();const Lr=kandidat();list(Lr);plan(Lr);bugs(Lr);draw();});
+$("manf").addEventListener("submit",e=>{
+  e.preventDefault();if(!st.lok)return;
+  const h=num($("melev").value),s=num($("mslope").value);
+  st.man.elev=h!=null&&h>-100&&h<6000?Math.round(h):null;
+  st.man.lereng=s!=null&&s>=0&&s<400?s:null;
+  render();
+});
+$("mauto").addEventListener("click",()=>{st.man={elev:null,lereng:null};$("melev").value="";$("mslope").value="";render();});
 
-function render(){if(!st.lok)return;controls();status();facts();const Lr=kandidat();list(Lr);plan(Lr);bugs(Lr);rules();draw();}
+function render(){controls();status();draw();if(!st.lok)return;facts();const Lr=kandidat();list(Lr);plan(Lr);bugs(Lr);rules();}
 
 function dariHash(){
-  const h=decodeURIComponent(location.hash.slice(1));
-  const m=h.match(/^titik=(-?[\d.]+),(-?[\d.]+)$/);
-  if(m)return()=>titikBaru(+m[1],+m[2]);
-  const L=LOK.find(x=>x.id===h)||LOK[0];return()=>pilihLokasi(L);
+  const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^titik=(-?[\d.]+),(-?[\d.]+)$/);
+  if(m)titikBaru(+m[1],+m[2]);else render();
 }
-window.addEventListener("hashchange",()=>{const cur=st.lok&&(st.lok.id==="titik"?`#titik=${st.lok.lat.toFixed(5)},${st.lok.lon.toFixed(5)}`:"#"+st.lok.id);if(location.hash!==cur)dariHash()();});
+window.addEventListener("hashchange",()=>{const cur=st.lok&&`#titik=${st.lok.lat.toFixed(5)},${st.lok.lon.toFixed(5)}`;if(location.hash!==cur)dariHash();});
 
 async function mulai(){
   try{
-    const [a,b,c]=await Promise.all(["data/tanaman.json","data/lokasi.json","data/sumber.json"].map(u=>getJSON(u,10000)));
-    PL=a.tanaman;LOK=b.lokasi;SUM=c;
-  }catch(e){document.querySelector("main").insertAdjacentHTML("afterbegin",`<p class="band warn">Berkas data tidak dapat dibaca (${esc(e.message)}). Buka halaman lewat server web, bukan langsung dari berkas.</p>`);return;}
-  sumber();siapkanPeta();dariHash()();
+    const [a,c]=await Promise.all(["data/tanaman.json","data/sumber.json"].map(u=>getJSON(u,10000)));
+    PL=a.tanaman;SUM=c;
+  }catch(e){document.querySelector("header").insertAdjacentHTML("afterend",`<p class="band warn">Berkas data tidak dapat dibaca (${esc(e.message)}). Buka halaman lewat server web, bukan langsung dari berkas.</p>`);return;}
+  sumber();siapkanPeta();dariHash();
   if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>draw()).observe(svg);
 }
 mulai();

@@ -1,13 +1,11 @@
 {
- "catatan": "Syarat tumbuh dari basis data FAO EcoCrop (salinan OpenCLIM). t = suhu °C [batas bawah, optimum bawah, optimum atas, batas atas]; r = curah hujan mm/tahun dengan urutan sama; ph sama; alt = ketinggian maksimum mdpl. kerabat=true berarti angka diambil dari jenis kerabat karena jenis lokal tidak ada di EcoCrop. Tambahkan tanaman baru dengan format yang sama.",
+ "catatan": "Syarat tumbuh dari basis data FAO EcoCrop (salinan OpenCLIM). t = suhu °C [batas bawah, optimum bawah, optimum atas, batas atas]; r = curah hujan mm/tahun dengan urutan sama; ph sama; alt = ketinggian maksimum mdpl. teduh = naungan terberat yang masih ditoleransi menurut kolom intensitas cahaya EcoCrop (0 cahaya sangat terang, 1 langit cerah, 2 langit berawan, 3 naungan ringan, 4 naungan berat); teduhOpt sama untuk rentang optimum. jenis: kebun, penaung atau hutan; st = strata tajuk 1 – 5. kerabat=true berarti angka diambil dari jenis kerabat. perkiraan dipakai bila jenis tidak ada di EcoCrop. Tambahkan tanaman baru dengan format yang sama.",
  "tanaman": [
   {
    "id": "arabika",
    "nm": "Kopi arabika",
    "lt": "Coffea arabica",
-   "tags": [
-    "kebun"
-   ],
+   "jenis": "kebun",
    "kons": "hhbk",
    "st": 4,
    "h": 3,
@@ -40,14 +38,13 @@
      1000,
      2000
     ],
-    "s": "kementan",
-    "ket": "Kementan: arabika 1.000 – 2.000 mdpl, 1 – 3 bulan kering"
+    "ket": "Kementan: kopi arabika 1.000 – 2.000 mdpl, 1 – 3 bulan kering"
    },
    "bulanKering": [
     1,
     3
    ],
-   "fn": "Komoditas utama; butuh naungan 30 – 50%.",
+   "fn": "Butuh naungan 30 – 50% menurut Kementan.",
    "jr": "2,5 × 2,5 m (± 1.600 batang/ha)",
    "pe": [
     {
@@ -75,20 +72,17 @@
     {
      "n": "Semut hitam, mengganggu penggerek buah",
      "sci": "Dolichoderus thoracicus"
-    },
-    {
-     "n": "Parasitoid penggerek buah",
-     "sci": "Cephalonomia stephanoderis"
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 2
   },
   {
    "id": "robusta",
    "nm": "Kopi robusta",
    "lt": "Coffea canephora",
-   "tags": [
-    "kebun"
-   ],
+   "jenis": "kebun",
    "kons": "hhbk",
    "st": 4,
    "h": 3.5,
@@ -121,14 +115,13 @@
      100,
      600
     ],
-    "s": "kementan",
-    "ket": "Kementan: robusta 100 – 600 mdpl"
+    "ket": "Kementan: kopi robusta 100 – 600 mdpl"
    },
    "bulanKering": [
     1,
     3
    ],
-   "fn": "Untuk bagian lahan yang lebih rendah dan hangat.",
+   "fn": "Untuk lahan yang lebih rendah dan hangat; butuh naungan seperti arabika.",
    "jr": "2,5 × 2,5 m",
    "pe": [
     {
@@ -138,10 +131,6 @@
     {
      "n": "Penggerek cabang",
      "sci": "Xylosandrus compactus"
-    },
-    {
-     "n": "Kutu putih",
-     "sci": "Planococcus"
     }
    ],
    "be": [
@@ -153,14 +142,547 @@
      "n": "Semut hitam",
      "sci": "Dolichoderus thoracicus"
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 2
+  },
+  {
+   "id": "kakao",
+   "nm": "Kakao",
+   "lt": "Theobroma cacao",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 3,
+   "h": 6,
+   "f": "bulat",
+   "ec": {
+    "sp": "Theobroma cacao",
+    "kerabat": false,
+    "t": [
+     10.0,
+     21.0,
+     32.0,
+     38.0
+    ],
+    "r": [
+     900.0,
+     1200.0,
+     3000.0,
+     7600.0
+    ],
+    "ph": [
+     4.0,
+     5.0,
+     6.5,
+     8.0
+    ],
+    "alt": 900.0
+   },
+   "fn": "Tanaman bawah tegakan klasik; tumbuh baik dengan naungan sedang.",
+   "jr": "3 × 3 m",
+   "pe": [
+    {
+     "n": "Penggerek buah kakao",
+     "sci": "Conopomorpha cramerella"
+    },
+    {
+     "n": "Kepik pengisap buah",
+     "sci": "Helopeltis antonii"
+    }
+   ],
+   "be": [
+    {
+     "n": "Agas penyerbuk bunga kakao",
+     "sci": "Forcipomyia"
+    },
+    {
+     "n": "Semut rangrang, pemangsa kepik",
+     "sci": "Oecophylla smaragdina"
+    },
+    {
+     "n": "Semut hitam",
+     "sci": "Dolichoderus thoracicus"
+    }
+   ],
+   "tags": [],
+   "teduh": 4,
+   "teduhOpt": 3
+  },
+  {
+   "id": "teh",
+   "nm": "Teh",
+   "lt": "Camellia sinensis",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 4,
+   "h": 1.2,
+   "f": "perdu",
+   "ec": {
+    "sp": "Camellia sinensis",
+    "kerabat": false,
+    "t": [
+     8.0,
+     20.0,
+     30.0,
+     35.0
+    ],
+    "r": [
+     1000.0,
+     1400.0,
+     2000.0,
+     5000.0
+    ],
+    "ph": [
+     4.0,
+     4.5,
+     5.5,
+     6.0
+    ],
+    "alt": 2200.0
+   },
+   "fn": "Perdu yang dipangkas rendah; tahan naungan ringan.",
+   "jr": "1,2 × 0,6 m dalam barisan kontur",
+   "pe": [
+    {
+     "n": "Kepik pengisap pucuk",
+     "sci": "Helopeltis antonii"
+    },
+    {
+     "n": "Wereng pucuk teh",
+     "sci": "Empoasca flavescens"
+    },
+    {
+     "n": "Ulat penggulung daun",
+     "sci": "Homona coffearia"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 1
+  },
+  {
+   "id": "karet",
+   "nm": "Karet",
+   "lt": "Hevea brasiliensis",
+   "jenis": "kebun",
+   "kons": "eksotik",
+   "st": 2,
+   "h": 20,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Hevea brasiliensis",
+    "kerabat": false,
+    "t": [
+     10.0,
+     24.0,
+     33.0,
+     45.0
+    ],
+    "r": [
+     1200.0,
+     2000.0,
+     4000.0,
+     6000.0
+    ],
+    "ph": [
+     3.5,
+     4.5,
+     6.0,
+     8.0
+    ],
+    "alt": 500.0
+   },
+   "fn": "Getah; tajuk tinggi sehingga lapisan bawah bisa diisi tanaman tahan naungan.",
+   "jr": "6 × 3 m atau 7 × 3 m",
+   "pe": [
+    {
+     "n": "Rayap karet",
+     "sci": "Coptotermes curvignathus"
+    }
+   ],
+   "be": [
+    {
+     "n": "Lebah madu, dari nektar di tangkai daun muda",
+     "sci": "Apis cerana"
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
+  },
+  {
+   "id": "sawit",
+   "nm": "Kelapa sawit",
+   "lt": "Elaeis guineensis",
+   "jenis": "kebun",
+   "kons": "eksotik",
+   "st": 2,
+   "h": 15,
+   "f": "palem",
+   "ec": {
+    "sp": "Elaeis guineensis",
+    "kerabat": false,
+    "t": [
+     12.0,
+     20.0,
+     35.0,
+     38.0
+    ],
+    "r": [
+     1000.0,
+     1500.0,
+     3000.0,
+     8000.0
+    ],
+    "ph": [
+     3.2,
+     4.5,
+     6.0,
+     8.0
+    ],
+    "alt": 1300.0
+   },
+   "fn": "Butuh cahaya penuh; agroforestri sawit biasanya memadukan pohon di sela atau batas kebun.",
+   "jr": "9 × 9 m segitiga",
+   "pe": [
+    {
+     "n": "Kumbang badak",
+     "sci": "Oryctes rhinoceros"
+    },
+    {
+     "n": "Ulat api",
+     "sci": "Setora nitens"
+    }
+   ],
+   "be": [
+    {
+     "n": "Kumbang penyerbuk sawit",
+     "sci": "Elaeidobius kamerunicus"
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 0
+  },
+  {
+   "id": "kelapa",
+   "nm": "Kelapa",
+   "lt": "Cocos nucifera",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 2,
+   "h": 20,
+   "f": "palem",
+   "ec": {
+    "sp": "Cocos nucifera",
+    "kerabat": false,
+    "t": [
+     14.0,
+     22.0,
+     34.0,
+     38.0
+    ],
+    "r": [
+     650.0,
+     1200.0,
+     2400.0,
+     4000.0
+    ],
+    "ph": [
+     4.3,
+     5.0,
+     8.0,
+     8.7
+    ],
+    "alt": 1500.0
+   },
+   "fn": "Tajuk sempit sehingga cahaya masih sampai ke bawah; cocok dipadukan.",
+   "jr": "8 × 8 m sampai 9 × 9 m",
+   "pe": [
+    {
+     "n": "Kumbang badak",
+     "sci": "Oryctes rhinoceros"
+    },
+    {
+     "n": "Kumbang daun kelapa",
+     "sci": "Brontispa longissima"
+    }
+   ],
+   "be": [
+    {
+     "n": "Lebah madu lokal",
+     "sci": "Apis cerana"
+    },
+    {
+     "n": "Lebah tanpa sengat",
+     "sci": "Tetragonula"
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 0
+  },
+  {
+   "id": "cengkeh",
+   "nm": "Cengkeh",
+   "lt": "Syzygium aromaticum",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "asli",
+   "st": 3,
+   "h": 12,
+   "f": "bulat",
+   "ec": null,
+   "perkiraan": {
+    "el": [
+     0,
+     900
+    ],
+    "op": [
+     200,
+     600
+    ]
+   },
+   "fn": "Rempah asli Maluku; bibit muda butuh naungan.",
+   "jr": "8 × 8 m",
+   "pe": [
+    {
+     "n": "Penggerek batang cengkeh",
+     "sci": "Hexamitodera semivelutina"
+    }
+   ],
+   "be": [
+    {
+     "n": "Lebah madu lokal",
+     "sci": "Apis cerana"
+    }
+   ],
+   "teduh": 3,
+   "teduhOpt": null
+  },
+  {
+   "id": "pala",
+   "nm": "Pala",
+   "lt": "Myristica fragrans",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "asli",
+   "st": 3,
+   "h": 12,
+   "f": "bulat",
+   "ec": {
+    "sp": "Myristica fragrans",
+    "kerabat": false,
+    "t": [
+     12.0,
+     22.0,
+     34.0,
+     38.0
+    ],
+    "r": [
+     1200.0,
+     1500.0,
+     3500.0,
+     4000.0
+    ],
+    "ph": [
+     5.5,
+     6.0,
+     7.0,
+     7.5
+    ],
+    "alt": 500.0
+   },
+   "fn": "Rempah asli Maluku; tumbuh baik dengan naungan ringan.",
+   "jr": "9 × 9 m",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "teduh": 3,
+   "teduhOpt": 3
+  },
+  {
+   "id": "lada",
+   "nm": "Lada",
+   "lt": "Piper nigrum",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 4,
+   "h": 4,
+   "f": "perdu",
+   "ec": {
+    "sp": "Piper nigrum",
+    "kerabat": false,
+    "t": [
+     10.0,
+     22.0,
+     35.0,
+     40.0
+    ],
+    "r": [
+     2000.0,
+     2500.0,
+     4000.0,
+     5500.0
+    ],
+    "ph": [
+     5.0,
+     6.0,
+     7.0,
+     7.5
+    ],
+    "alt": 2000.0
+   },
+   "fn": "Tanaman merambat; pohon penaung bisa sekaligus menjadi tiang panjat.",
+   "jr": "2 × 2 m, dengan tiang atau pohon panjat",
+   "pe": [
+    {
+     "n": "Penggerek batang lada",
+     "sci": "Lophobaris piperis"
+    },
+    {
+     "n": "Kepik pengisap buah",
+     "sci": "Dasynus piperis"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 3
+  },
+  {
+   "id": "vanili",
+   "nm": "Vanili",
+   "lt": "Vanilla planifolia",
+   "jenis": "kebun",
+   "kons": "eksotik",
+   "st": 4,
+   "h": 2,
+   "f": "perdu",
+   "ec": {
+    "sp": "Vanilla planifolia",
+    "kerabat": false,
+    "t": [
+     10.0,
+     21.0,
+     30.0,
+     33.0
+    ],
+    "r": [
+     1500.0,
+     2000.0,
+     2500.0,
+     3000.0
+    ],
+    "ph": [
+     4.3,
+     5.5,
+     7.0,
+     8.0
+    ],
+    "alt": 600.0
+   },
+   "fn": "Anggrek merambat yang butuh naungan; bunganya diserbuk dengan tangan.",
+   "jr": "1,5 × 1 m pada tiang hidup",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Lebah penyerbuk alaminya tidak ada di Indonesia, jadi penyerbukan dibantu tangan",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 4,
+   "teduhOpt": 3
+  },
+  {
+   "id": "kayumanis",
+   "nm": "Kayu manis",
+   "lt": "Cinnamomum burmannii",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "asli",
+   "st": 3,
+   "h": 12,
+   "f": "bulat",
+   "ec": {
+    "sp": "Cinnamomum burmannii",
+    "kerabat": false,
+    "t": [
+     11.0,
+     20.0,
+     28.0,
+     34.0
+    ],
+    "r": [
+     1800.0,
+     2000.0,
+     2500.0,
+     3500.0
+    ],
+    "ph": [
+     5.0,
+     5.5,
+     6.0,
+     7.0
+    ],
+    "alt": 2000.0
+   },
+   "fn": "Kulit kayu bernilai; tahan dipangkas, cocok di batas kebun.",
+   "jr": "2 × 2 m sampai 4 × 4 m",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "teduh": 2,
+   "teduhOpt": 1
   },
   {
    "id": "aren",
    "nm": "Aren",
    "lt": "Arenga pinnata",
+   "jenis": "kebun",
    "tags": [
-    "kebun",
     "mpts"
    ],
    "kons": "asli",
@@ -207,63 +729,170 @@
      "n": "Lebah tanpa sengat pada nira dan bunga",
      "sci": "Tetragonula"
     }
-   ]
+   ],
+   "teduh": 2,
+   "teduhOpt": 1
   },
   {
-   "id": "kapulaga",
-   "nm": "Kapulaga lokal",
-   "lt": "Amomum compactum",
-   "tags": [
-    "kebun"
-   ],
+   "id": "pinang",
+   "nm": "Pinang",
+   "lt": "Areca catechu",
+   "jenis": "kebun",
    "kons": "asli",
-   "st": 5,
-   "h": 1.8,
-   "f": "rumpun",
+   "st": 2,
+   "h": 15,
+   "f": "palem",
    "ec": {
-    "sp": "Elettaria cardamomum",
-    "kerabat": true,
+    "sp": "Areca catechu",
+    "kerabat": false,
     "t": [
-     10.0,
-     22.0,
-     30.0,
-     35.0
+     7.0,
+     16.0,
+     33.0,
+     39.0
     ],
     "r": [
+     750.0,
      1500.0,
      3000.0,
-     6000.0,
-     7000.0
+     5000.0
     ],
     "ph": [
-     4.8,
+     4.5,
      5.5,
      6.0,
-     7.0
+     6.8
     ],
-    "alt": 1500.0
+    "alt": 1000.0
    },
-   "fn": "Tanaman lantai hutan yang menyukai naungan 40 – 60%.",
-   "jr": "1,5 × 1,5 m di bawah kopi atau pohon",
+   "fn": "Tajuk sempit, sering ditanam di batas kebun.",
+   "jr": "2,7 × 2,7 m atau di batas",
    "pe": [
     {
-     "n": "Penggerek batang dan ulat daun (jenis belum dipastikan)",
+     "n": "Hama utama belum dihimpun",
      "sci": null
     }
    ],
    "be": [
     {
-     "n": "Penyerbuk belum dihimpun",
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
      "sci": null
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 3
+  },
+  {
+   "id": "kemiri",
+   "nm": "Kemiri",
+   "lt": "Aleurites moluccanus",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "asli",
+   "st": 2,
+   "h": 20,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Aleurites moluccana",
+    "kerabat": false,
+    "t": [
+     14.0,
+     18.0,
+     28.0,
+     32.0
+    ],
+    "r": [
+     600.0,
+     1000.0,
+     1800.0,
+     4300.0
+    ],
+    "ph": [
+     4.3,
+     5.0,
+     8.0,
+     8.5
+    ],
+    "alt": 1200.0
+   },
+   "fn": "Pohon serbaguna asli; biji bernilai dan tajuk lebar.",
+   "jr": "10 × 10 m",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "teduh": 1,
+   "teduhOpt": 0
+  },
+  {
+   "id": "mete",
+   "nm": "Jambu mete",
+   "lt": "Anacardium occidentale",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "eksotik",
+   "st": 3,
+   "h": 10,
+   "f": "bulat",
+   "ec": {
+    "sp": "Anacardium occidentale",
+    "kerabat": false,
+    "t": [
+     5.0,
+     15.0,
+     35.0,
+     46.0
+    ],
+    "r": [
+     400.0,
+     750.0,
+     1600.0,
+     4000.0
+    ],
+    "ph": [
+     3.8,
+     4.5,
+     6.5,
+     8.7
+    ],
+    "alt": 1200.0
+   },
+   "fn": "Tahan kering; butuh cahaya penuh.",
+   "jr": "10 × 10 m",
+   "pe": [
+    {
+     "n": "Kepik pengisap pucuk",
+     "sci": "Helopeltis antonii"
+    }
+   ],
+   "be": [
+    {
+     "n": "Lebah madu lokal",
+     "sci": "Apis cerana"
+    }
+   ],
+   "teduh": 1,
+   "teduhOpt": 0
   },
   {
    "id": "alpukat",
    "nm": "Alpukat",
    "lt": "Persea americana",
+   "jenis": "kebun",
    "tags": [
-    "kebun",
     "mpts"
    ],
    "kons": "eksotik",
@@ -293,7 +922,7 @@
     ],
     "alt": 2800.0
    },
-   "fn": "Buah bernilai jual; tajuk sedang untuk naungan kopi.",
+   "fn": "Buah bernilai jual; tajuk sedang menaungi tanaman di bawahnya.",
    "jr": "10 × 10 m",
    "pe": [
     {
@@ -314,45 +943,99 @@
      "n": "Lalat bunga",
      "sci": "Syrphidae"
     }
-   ]
+   ],
+   "teduh": 1,
+   "teduhOpt": 0
   },
   {
-   "id": "kayumanis",
-   "nm": "Kayu manis",
-   "lt": "Cinnamomum burmannii",
+   "id": "durian",
+   "nm": "Durian",
+   "lt": "Durio zibethinus",
+   "jenis": "kebun",
    "tags": [
-    "kebun",
     "mpts"
    ],
    "kons": "asli",
-   "st": 3,
-   "h": 12,
-   "f": "bulat",
+   "st": 2,
+   "h": 25,
+   "f": "tinggi",
    "ec": {
-    "sp": "Cinnamomum burmannii",
+    "sp": "Durio zibethinus",
     "kerabat": false,
     "t": [
-     11.0,
-     20.0,
-     28.0,
-     34.0
+     12.0,
+     22.0,
+     40.0,
+     45.0
     ],
     "r": [
-     1800.0,
-     2000.0,
+     1200.0,
+     1500.0,
      2500.0,
      3500.0
     ],
     "ph": [
+     4.3,
+     5.0,
+     6.5,
+     7.5
+    ],
+    "alt": 800.0
+   },
+   "fn": "Pohon buah asli bertajuk tinggi.",
+   "jr": "10 × 10 m sampai 12 × 12 m",
+   "pe": [
+    {
+     "n": "Penggerek buah durian",
+     "sci": "Conogethes punctiferalis"
+    }
+   ],
+   "be": [
+    {
+     "n": "Penyerbuk utama kelelawar; lebah madu ikut mengunjungi bunga",
+     "sci": "Apis"
+    }
+   ],
+   "teduh": 3,
+   "teduhOpt": 2
+  },
+  {
+   "id": "petai",
+   "nm": "Petai",
+   "lt": "Parkia speciosa",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "asli",
+   "st": 2,
+   "h": 25,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Parkia speciosa",
+    "kerabat": false,
+    "t": [
+     16.0,
+     20.0,
+     28.0,
+     36.0
+    ],
+    "r": [
+     800.0,
+     1000.0,
+     2000.0,
+     2500.0
+    ],
+    "ph": [
      5.0,
      5.5,
-     6.0,
-     7.0
+     7.0,
+     7.5
     ],
-    "alt": 2000.0
+    "alt": 1400.0
    },
-   "fn": "Kulit kayu bernilai; tahan dipangkas, cocok di batas kebun.",
-   "jr": "2 × 2 m sampai 4 × 4 m",
+   "fn": "Pohon buah asli, penambat nitrogen.",
+   "jr": "10 × 10 m",
    "pe": [
     {
      "n": "Hama utama belum dihimpun",
@@ -361,68 +1044,428 @@
    ],
    "be": [
     {
-     "n": "Penyerbuk belum dihimpun",
+     "n": "Penyerbuk utama kelelawar",
      "sci": null
     }
-   ]
+   ],
+   "teduh": 3,
+   "teduhOpt": 0
   },
   {
-   "id": "kaliandra",
-   "nm": "Kaliandra merah",
-   "lt": "Calliandra calothyrsus",
+   "id": "jengkol",
+   "nm": "Jengkol",
+   "lt": "Archidendron jiringa",
+   "jenis": "kebun",
    "tags": [
-    "kebun",
-    "penaung"
+    "mpts"
    ],
-   "kons": "invasif",
-   "st": 4,
-   "h": 5,
-   "f": "bulat",
+   "kons": "asli",
+   "st": 2,
+   "h": 20,
+   "f": "tinggi",
    "ec": {
-    "sp": "Calliandra calothyrsus",
+    "sp": "Archidendron jiringa",
     "kerabat": false,
     "t": [
-     18.0,
-     22.0,
+     12.0,
+     20.0,
      30.0,
-     34.0
+     40.0
     ],
     "r": [
-     700.0,
+     1000.0,
      2000.0,
-     4000.0,
-     5000.0
+     3000.0,
+     4000.0
     ],
     "ph": [
      4.5,
-     5.0,
-     6.0,
-     7.5
+     5.5,
+     6.5,
+     7.0
     ],
-    "alt": 1800.0
+    "alt": 1600.0
    },
-   "fn": "Pakan lebah, kayu bakar, penahan erosi.",
-   "jr": "Pagar kontur, 1 m dalam baris",
+   "fn": "Pohon buah asli, penambat nitrogen.",
+   "jr": "10 × 10 m",
    "pe": [
     {
-     "n": "Relatif sedikit hama penting",
+     "n": "Hama utama belum dihimpun",
      "sci": null
     }
    ],
    "be": [
     {
-     "n": "Sumber nektar utama lebah madu lokal",
-     "sci": "Apis cerana"
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
     }
-   ]
+   ],
+   "teduh": 2,
+   "teduhOpt": 1
+  },
+  {
+   "id": "nangka",
+   "nm": "Nangka",
+   "lt": "Artocarpus heterophyllus",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "eksotik",
+   "st": 3,
+   "h": 12,
+   "f": "bulat",
+   "ec": {
+    "sp": "Artocarpus heterophyllus",
+    "kerabat": false,
+    "t": [
+     16.0,
+     20.0,
+     30.0,
+     34.0
+    ],
+    "r": [
+     700.0,
+     1500.0,
+     3000.0,
+     4200.0
+    ],
+    "ph": [
+     4.3,
+     5.5,
+     7.5,
+     8.0
+    ],
+    "alt": 1600.0
+   },
+   "fn": "Buah dan kayu; tajuk rimbun.",
+   "jr": "8 × 8 m",
+   "pe": [
+    {
+     "n": "Lalat buah nangka",
+     "sci": "Bactrocera umbrosa"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "teduh": 2,
+   "teduhOpt": 1
+  },
+  {
+   "id": "manggis",
+   "nm": "Manggis",
+   "lt": "Garcinia mangostana",
+   "jenis": "kebun",
+   "tags": [
+    "mpts"
+   ],
+   "kons": "asli",
+   "st": 3,
+   "h": 12,
+   "f": "bulat",
+   "ec": {
+    "sp": "Garcinia mangostana",
+    "kerabat": false,
+    "t": [
+     15.0,
+     20.0,
+     30.0,
+     40.0
+    ],
+    "r": [
+     1100.0,
+     1600.0,
+     2000.0,
+     2800.0
+    ],
+    "ph": [
+     4.3,
+     5.0,
+     6.0,
+     7.5
+    ],
+    "alt": 1000.0
+   },
+   "fn": "Bibit muda butuh naungan; berbuah setelah 8 – 10 tahun.",
+   "jr": "8 × 8 m",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "teduh": 3,
+   "teduhOpt": 2
+  },
+  {
+   "id": "pisang",
+   "nm": "Pisang",
+   "lt": "Musa acuminata",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 4,
+   "h": 4,
+   "f": "palem",
+   "ec": {
+    "sp": "Musa acuminata",
+    "kerabat": false,
+    "t": [
+     12.0,
+     23.0,
+     33.0,
+     42.0
+    ],
+    "r": [
+     650.0,
+     1200.0,
+     3600.0,
+     5000.0
+    ],
+    "ph": [
+     4.0,
+     5.5,
+     7.5,
+     8.4
+    ],
+    "alt": 2400.0
+   },
+   "fn": "Naungan sementara yang cepat tumbuh dan cepat panen.",
+   "jr": "3 × 3 m",
+   "pe": [
+    {
+     "n": "Penggerek bonggol",
+     "sci": "Cosmopolites sordidus"
+    },
+    {
+     "n": "Ulat penggulung daun",
+     "sci": "Erionota thrax"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 2
+  },
+  {
+   "id": "kapulaga",
+   "nm": "Kapulaga lokal",
+   "lt": "Amomum compactum",
+   "jenis": "kebun",
+   "kons": "asli",
+   "st": 5,
+   "h": 1.8,
+   "f": "rumpun",
+   "ec": {
+    "sp": "Elettaria cardamomum",
+    "kerabat": true,
+    "t": [
+     10.0,
+     22.0,
+     30.0,
+     35.0
+    ],
+    "r": [
+     1500.0,
+     3000.0,
+     6000.0,
+     7000.0
+    ],
+    "ph": [
+     4.8,
+     5.5,
+     6.0,
+     7.0
+    ],
+    "alt": 1500.0
+   },
+   "fn": "Tanaman lantai hutan yang menyukai naungan 40 – 60%.",
+   "jr": "1,5 × 1,5 m di bawah pohon",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 3
+  },
+  {
+   "id": "jahe",
+   "nm": "Jahe",
+   "lt": "Zingiber officinale",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 5,
+   "h": 0.8,
+   "f": "rumpun",
+   "ec": {
+    "sp": "Zingiber officinale",
+    "kerabat": false,
+    "t": [
+     13.0,
+     19.0,
+     29.0,
+     35.0
+    ],
+    "r": [
+     700.0,
+     1400.0,
+     3000.0,
+     4000.0
+    ],
+    "ph": [
+     4.3,
+     6.0,
+     7.0,
+     7.5
+    ],
+    "alt": 1900.0
+   },
+   "fn": "Rimpang; tahan naungan ringan.",
+   "jr": "40 × 30 cm pada bedengan",
+   "pe": [
+    {
+     "n": "Lalat rimpang",
+     "sci": "Mimegralla coeruleifrons"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 1
+  },
+  {
+   "id": "kunyit",
+   "nm": "Kunyit",
+   "lt": "Curcuma longa",
+   "jenis": "kebun",
+   "kons": "hhbk",
+   "st": 5,
+   "h": 0.8,
+   "f": "rumpun",
+   "ec": {
+    "sp": "Curcuma longa",
+    "kerabat": false,
+    "t": [
+     18.0,
+     20.0,
+     28.0,
+     32.0
+    ],
+    "r": [
+     800.0,
+     1000.0,
+     2000.0,
+     3000.0
+    ],
+    "ph": [
+     5.5,
+     6.0,
+     7.0,
+     7.5
+    ],
+    "alt": 2000.0
+   },
+   "fn": "Rimpang; tumbuh baik di bawah naungan ringan.",
+   "jr": "40 × 30 cm pada bedengan",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 3
+  },
+  {
+   "id": "nilam",
+   "nm": "Nilam",
+   "lt": "Pogostemon cablin",
+   "jenis": "kebun",
+   "kons": "eksotik",
+   "st": 5,
+   "h": 0.8,
+   "f": "perdu",
+   "ec": {
+    "sp": "Pogostemon cablin",
+    "kerabat": false,
+    "t": [
+     16.0,
+     23.0,
+     28.0,
+     32.0
+    ],
+    "r": [
+     2000.0,
+     2200.0,
+     2600.0,
+     2800.0
+    ],
+    "ph": [
+     5.5,
+     6.0,
+     6.5,
+     7.0
+    ],
+    "alt": 2000.0
+   },
+   "fn": "Minyak atsiri; cocok di celah tajuk.",
+   "jr": "60 × 60 cm",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
   },
   {
    "id": "lamtoro",
    "nm": "Lamtoro",
    "lt": "Leucaena leucocephala",
-   "tags": [
-    "penaung"
-   ],
+   "jenis": "penaung",
    "kons": "invasif",
    "st": 3,
    "h": 8,
@@ -450,7 +1493,7 @@
     ],
     "alt": 2100.0
    },
-   "fn": "Penaung tetap penambat nitrogen.",
+   "fn": "Penaung tetap penambat nitrogen; dapat menyebar.",
    "jr": "2 × 2,5 m, dijarangkan menjadi 4 × 5 m",
    "pe": [
     {
@@ -466,20 +1509,17 @@
     {
      "n": "Kumbang predator",
      "sci": "Olla v-nigrum"
-    },
-    {
-     "n": "Tawon parasitoid",
-     "sci": "Psyllaephagus yaseeni"
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 2
   },
   {
    "id": "dadap",
    "nm": "Dadap",
    "lt": "Erythrina subumbrans",
-   "tags": [
-    "penaung"
-   ],
+   "jenis": "penaung",
    "kons": "asli",
    "st": 3,
    "h": 12,
@@ -507,7 +1547,7 @@
     ],
     "alt": 2000.0
    },
-   "fn": "Penaung tetap kopi, penambat nitrogen, daun untuk mulsa.",
+   "fn": "Penaung tetap penambat nitrogen; daun untuk mulsa; bisa menjadi tiang panjat lada.",
    "jr": "5 × 5 m atau 4 × 5 m",
    "pe": [
     {
@@ -520,15 +1560,16 @@
      "n": "Bunga merah sumber nektar lebah dan burung",
      "sci": null
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 1,
+   "teduhOpt": 1
   },
   {
    "id": "gamal",
    "nm": "Gamal",
    "lt": "Gliricidia sepium",
-   "tags": [
-    "penaung"
-   ],
+   "jenis": "penaung",
    "kons": "eksotik",
    "st": 3,
    "h": 8,
@@ -556,7 +1597,7 @@
     ],
     "alt": 1600.0
    },
-   "fn": "Disebut Kementan penaung terbaik arabika di dataran menengah.",
+   "fn": "Penaung, pagar hidup dan tiang panjat; Kementan menyebutnya penaung baik bagi arabika di dataran menengah.",
    "jr": "3 × 3 m sampai 4 × 5 m",
    "pe": [
     {
@@ -569,15 +1610,66 @@
      "n": "Kumbang koksi pemangsa kutu daun",
      "sci": "Coccinellidae"
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
+  },
+  {
+   "id": "kaliandra",
+   "nm": "Kaliandra merah",
+   "lt": "Calliandra calothyrsus",
+   "jenis": "penaung",
+   "kons": "invasif",
+   "st": 4,
+   "h": 5,
+   "f": "bulat",
+   "ec": {
+    "sp": "Calliandra calothyrsus",
+    "kerabat": false,
+    "t": [
+     18.0,
+     22.0,
+     30.0,
+     34.0
+    ],
+    "r": [
+     700.0,
+     2000.0,
+     4000.0,
+     5000.0
+    ],
+    "ph": [
+     4.5,
+     5.0,
+     6.0,
+     7.5
+    ],
+    "alt": 1800.0
+   },
+   "fn": "Pakan lebah, kayu bakar, penahan erosi; dapat menyebar.",
+   "jr": "Pagar kontur, 1 m dalam baris",
+   "pe": [
+    {
+     "n": "Relatif sedikit hama penting",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Sumber nektar utama lebah madu lokal",
+     "sci": "Apis cerana"
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 2
   },
   {
    "id": "tephrosia",
    "nm": "Tephrosia",
    "lt": "Tephrosia candida",
-   "tags": [
-    "penaung"
-   ],
+   "jenis": "penaung",
    "kons": "eksotik",
    "st": 4,
    "h": 3,
@@ -606,7 +1698,7 @@
     "alt": 1650.0
    },
    "fn": "Penaung sementara selama penaung tetap tumbuh; dianjurkan Kementan di atas 700 mdpl.",
-   "jr": "Baris di antara kopi, dibongkar setelah penaung tetap menaungi",
+   "jr": "Baris di antara tanaman pokok, dibongkar setelah penaung tetap besar",
    "pe": [
     {
      "n": "Hama utama belum dihimpun",
@@ -615,18 +1707,157 @@
    ],
    "be": [
     {
-     "n": "Penyerbuk belum dihimpun",
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
      "sci": null
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 2
+  },
+  {
+   "id": "rasamala",
+   "nm": "Rasamala",
+   "lt": "Altingia excelsa",
+   "jenis": "hutan",
+   "kons": "asli",
+   "st": 1,
+   "h": 40,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Altingia excelsa",
+    "kerabat": false,
+    "t": [
+     10.0,
+     20.0,
+     32.0,
+     40.0
+    ],
+    "r": [
+     1200.0,
+     2000.0,
+     3000.0,
+     4000.0
+    ],
+    "ph": [
+     4.5,
+     5.0,
+     6.0,
+     6.5
+    ],
+    "alt": 1700.0
+   },
+   "fn": "Pohon asli pegunungan Jawa Barat; lapisan paling atas.",
+   "jr": "Batas kebun dan lereng curam, 15 × 15 m",
+   "pe": [
+    {
+     "n": "Hama utama belum tercatat luas",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Bunga diserbuki angin; tajuk menjadi habitat serangga hutan",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
+  },
+  {
+   "id": "damar",
+   "nm": "Damar",
+   "lt": "Agathis dammara",
+   "jenis": "hutan",
+   "kons": "asli",
+   "st": 1,
+   "h": 35,
+   "f": "tinggi",
+   "ec": null,
+   "perkiraan": {
+    "el": [
+     0,
+     1800
+    ],
+    "op": [
+     300,
+     1200
+    ]
+   },
+   "fn": "Getah kopal dan kayu; pohon asli yang tahan naungan saat muda.",
+   "jr": "6 × 3 m sampai 8 × 8 m",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": null
+  },
+  {
+   "id": "pinus",
+   "nm": "Pinus",
+   "lt": "Pinus merkusii",
+   "jenis": "hutan",
+   "kons": "asli",
+   "st": 1,
+   "h": 30,
+   "f": "pinus",
+   "ec": {
+    "sp": "Pinus merkusii",
+    "kerabat": false,
+    "t": [
+     18.0,
+     24.0,
+     32.0,
+     36.0
+    ],
+    "r": [
+     1000.0,
+     1300.0,
+     2500.0,
+     2800.0
+    ],
+    "ph": [
+     4.0,
+     4.5,
+     5.5,
+     6.5
+    ],
+    "alt": 900.0
+   },
+   "fn": "Getah dan kayu; tajuk jarang sehingga lantai hutan masih terang.",
+   "jr": "3 × 3 m dijarangkan bertahap",
+   "pe": [
+    {
+     "n": "Ulat pinus",
+     "sci": "Milionia basalis"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 1,
+   "teduhOpt": 0
   },
   {
    "id": "sengon",
    "nm": "Sengon",
    "lt": "Falcataria moluccana",
-   "tags": [
-    "hutan"
-   ],
+   "jenis": "hutan",
    "kons": "eksotik",
    "st": 2,
    "h": 25,
@@ -668,18 +1899,19 @@
    ],
    "be": [
     {
-     "n": "Musuh alami belum dihimpun",
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
      "sci": null
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 1,
+   "teduhOpt": 0
   },
   {
    "id": "suren",
    "nm": "Suren",
    "lt": "Toona sureni",
-   "tags": [
-    "hutan"
-   ],
+   "jenis": "hutan",
    "kons": "asli",
    "st": 2,
    "h": 25,
@@ -720,64 +1952,120 @@
      "n": "Tawon parasitoid telur",
      "sci": "Trichogramma"
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 3,
+   "teduhOpt": 1
   },
   {
-   "id": "rasamala",
-   "nm": "Rasamala",
-   "lt": "Altingia excelsa",
-   "tags": [
-    "hutan"
-   ],
-   "kons": "asli",
-   "st": 1,
-   "h": 40,
+   "id": "mahoni",
+   "nm": "Mahoni",
+   "lt": "Swietenia macrophylla",
+   "jenis": "hutan",
+   "kons": "eksotik",
+   "st": 2,
+   "h": 30,
    "f": "tinggi",
    "ec": {
-    "sp": "Altingia excelsa",
+    "sp": "Swietenia macrophylla",
     "kerabat": false,
     "t": [
-     10.0,
+     11.0,
      20.0,
-     32.0,
-     40.0
+     30.0,
+     39.0
     ],
     "r": [
-     1200.0,
+     1400.0,
      2000.0,
+     4000.0,
+     6000.0
+    ],
+    "ph": [
+     6.0,
+     6.5,
+     7.5,
+     8.5
+    ],
+    "alt": 1500.0
+   },
+   "fn": "Kayu mewah; tajuk rimbun.",
+   "jr": "5 × 5 m sampai 8 × 8 m",
+   "pe": [
+    {
+     "n": "Penggerek pucuk",
+     "sci": "Hypsipyla robusta"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 4,
+   "teduhOpt": 2
+  },
+  {
+   "id": "jati",
+   "nm": "Jati",
+   "lt": "Tectona grandis",
+   "jenis": "hutan",
+   "kons": "eksotik",
+   "st": 2,
+   "h": 30,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Tectona grandis",
+    "kerabat": false,
+    "t": [
+     14.0,
+     22.0,
+     32.0,
+     43.0
+    ],
+    "r": [
+     500.0,
+     1200.0,
      3000.0,
      4000.0
     ],
     "ph": [
      4.5,
-     5.0,
      6.0,
-     6.5
+     7.5,
+     8.5
     ],
-    "alt": 1700.0
+    "alt": 1200.0
    },
-   "fn": "Pohon asli pegunungan Jawa Barat; lapisan paling atas.",
-   "jr": "Batas kebun dan lereng curam, 15 × 15 m",
+   "fn": "Kayu mewah; butuh musim kemarau yang jelas.",
+   "jr": "3 × 3 m dijarangkan, atau 6 × 2 m di batas",
    "pe": [
     {
-     "n": "Hama utama belum tercatat luas",
-     "sci": null
+     "n": "Ulat jati",
+     "sci": "Hyblaea puera"
+    },
+    {
+     "n": "Oleng-oleng, penggerek batang",
+     "sci": "Xyleutes ceramica"
     }
    ],
    "be": [
     {
-     "n": "Bunga diserbuki angin; tajuk menjadi habitat serangga hutan",
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
      "sci": null
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 1,
+   "teduhOpt": 0
   },
   {
    "id": "puspa",
    "nm": "Puspa",
    "lt": "Schima wallichii",
-   "tags": [
-    "hutan"
-   ],
+   "jenis": "hutan",
    "kons": "asli",
    "st": 2,
    "h": 25,
@@ -822,15 +2110,16 @@
      "n": "Lebah tanpa sengat",
      "sci": "Tetragonula"
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
   },
   {
    "id": "manglid",
    "nm": "Manglid",
    "lt": "Magnolia blumei",
-   "tags": [
-    "hutan"
-   ],
+   "jenis": "hutan",
    "kons": "asli",
    "st": 2,
    "h": 25,
@@ -850,7 +2139,7 @@
    "jr": "5 × 5 m sampai 8 × 8 m",
    "pe": [
     {
-     "n": "Data hama belum lengkap",
+     "n": "Hama utama belum dihimpun",
      "sci": null
     }
    ],
@@ -859,7 +2148,210 @@
      "n": "Bunga khas magnolia, diserbuki kumbang",
      "sci": null
     }
-   ]
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": null
+  },
+  {
+   "id": "jabon",
+   "nm": "Jabon",
+   "lt": "Neolamarckia cadamba",
+   "jenis": "hutan",
+   "kons": "asli",
+   "st": 2,
+   "h": 25,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Anthocephalus chinensis",
+    "kerabat": false,
+    "t": [
+     15.0,
+     22.0,
+     35.0,
+     42.0
+    ],
+    "r": [
+     1300.0,
+     1800.0,
+     2600.0,
+     5100.0
+    ],
+    "ph": [
+     5.0,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "alt": 1300.0
+   },
+   "fn": "Kayu rakyat cepat tumbuh; pohon asli.",
+   "jr": "4 × 4 m sampai 5 × 5 m",
+   "pe": [
+    {
+     "n": "Ulat daun jabon",
+     "sci": "Arthroschista hilaralis"
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 1,
+   "teduhOpt": 0
+  },
+  {
+   "id": "gmelina",
+   "nm": "Gmelina",
+   "lt": "Gmelina arborea",
+   "jenis": "hutan",
+   "kons": "eksotik",
+   "st": 2,
+   "h": 25,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Gmelina arborea",
+    "kerabat": false,
+    "t": [
+     16.0,
+     22.0,
+     34.0,
+     46.0
+    ],
+    "r": [
+     750.0,
+     1500.0,
+     2500.0,
+     5000.0
+    ],
+    "ph": [
+     4.0,
+     5.0,
+     6.0,
+     7.5
+    ],
+    "alt": 2100.0
+   },
+   "fn": "Kayu cepat tumbuh; bunga disukai lebah.",
+   "jr": "4 × 4 m",
+   "pe": [
+    {
+     "n": "Kumbang daun gmelina",
+     "sci": "Calopepla leayana"
+    }
+   ],
+   "be": [
+    {
+     "n": "Lebah tukang kayu",
+     "sci": "Xylocopa"
+    }
+   ],
+   "tags": [],
+   "teduh": 1,
+   "teduhOpt": 0
+  },
+  {
+   "id": "mindi",
+   "nm": "Mindi",
+   "lt": "Melia azedarach",
+   "jenis": "hutan",
+   "kons": "eksotik",
+   "st": 2,
+   "h": 15,
+   "f": "tinggi",
+   "ec": {
+    "sp": "Melia azedarach",
+    "kerabat": false,
+    "t": [
+     8.0,
+     16.0,
+     30.0,
+     35.0
+    ],
+    "r": [
+     350.0,
+     600.0,
+     1000.0,
+     2000.0
+    ],
+    "ph": [
+     5.5,
+     6.0,
+     7.0,
+     7.5
+    ],
+    "alt": 2000.0
+   },
+   "fn": "Kayu ringan; daun dipakai sebagai pestisida nabati.",
+   "jr": "4 × 4 m",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
+  },
+  {
+   "id": "cemara",
+   "nm": "Cemara gunung",
+   "lt": "Casuarina junghuhniana",
+   "jenis": "hutan",
+   "kons": "asli",
+   "st": 2,
+   "h": 25,
+   "f": "pinus",
+   "ec": {
+    "sp": "Casuarina junghuhniana",
+    "kerabat": false,
+    "t": [
+     13.0,
+     20.0,
+     28.0,
+     32.0
+    ],
+    "r": [
+     700.0,
+     1000.0,
+     1600.0,
+     2000.0
+    ],
+    "ph": [
+     2.8,
+     4.5,
+     7.0,
+     8.0
+    ],
+    "alt": 3100.0
+   },
+   "fn": "Pohon asli pegunungan; penambat nitrogen, tahan lahan miskin.",
+   "jr": "4 × 4 m di lereng",
+   "pe": [
+    {
+     "n": "Hama utama belum dihimpun",
+     "sci": null
+    }
+   ],
+   "be": [
+    {
+     "n": "Serangga penyerbuk dan musuh alami belum dihimpun",
+     "sci": null
+    }
+   ],
+   "tags": [],
+   "teduh": 2,
+   "teduhOpt": 1
   }
  ]
 }

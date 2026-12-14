@@ -3,10 +3,10 @@
   {
    "id": "dem",
    "nama": "Open-Meteo Elevation API",
-   "isi": "Ketinggian titik, rentang ketinggian sekitar, dan kemiringan lereng",
+   "isi": "Ketinggian titik, rentang ketinggian sekitar, dan kemiringan lereng, diisi otomatis",
    "data": "Copernicus DEM GLO-90 (resolusi ± 90 m)",
    "lisensi": "Data Open-Meteo CC BY 4.0, gratis untuk penggunaan non-komersial sampai 10.000 panggilan per hari; DEM © Copernicus, bebas dipakai dengan menyebut sumber",
-   "batas": "Resolusi 90 m menghaluskan lereng; tebing pendek dan teras tidak terlihat",
+   "batas": "Resolusi 90 m menghaluskan lereng; tebing pendek dan teras tidak terlihat. Angka bisa diganti lewat Isi angka sendiri",
    "u": "https://open-meteo.com/en/docs/elevation-api"
   },
   {
@@ -37,18 +37,36 @@
    "u": "https://techdocs.gbif.org/en/openapi/v1/occurrence"
   },
   {
+   "id": "tutupan",
+   "nama": "ESA WorldCover 2021 lewat Microsoft Planetary Computer",
+   "isi": "Tutupan lahan di sekitar titik (pohon, semak, rumput, lahan pertanian, bangunan) untuk menebak apakah lahannya hutan atau kebun",
+   "data": "Peta tutupan lahan global resolusi 10 m dari citra Sentinel-1 dan Sentinel-2, tahun 2021",
+   "lisensi": "CC BY 4.0; © ESA WorldCover project 2021, diolah dengan data Copernicus Sentinel",
+   "batas": "Kelas pohon juga mencakup kebun pohon seperti kopi bernaungan, karet atau sawit, jadi hutan dan kebun tidak selalu terbedakan. Karena itu pengguna tetap memilih jenis lahannya. Data tahun 2021, perubahan sesudahnya belum terlihat",
+   "u": "https://planetarycomputer.microsoft.com/dataset/esa-worldcover"
+  },
+  {
+   "id": "kawasan",
+   "nama": "World Database on Protected Areas (WDPA), UNEP-WCMC dan IUCN",
+   "isi": "Memeriksa apakah titik berada di dalam atau dekat kawasan lindung, beserta nama, status dan kategori IUCN-nya",
+   "data": "Protected Planet, layanan ArcGIS REST UNEP-WCMC",
+   "lisensi": "Gratis untuk penggunaan non-komersial; kutip UNEP-WCMC dan IUCN, Protected Planet",
+   "batas": "Banyak hutan lindung dan hutan produksi di Indonesia belum tercatat, dan batasnya bisa berbeda dari SK kawasan hutan terbaru. Titik yang tidak tercatat belum tentu di luar kawasan hutan",
+   "u": "https://www.protectedplanet.net/en/thematic-areas/wdpa"
+  },
+  {
    "id": "syarat",
    "nama": "FAO EcoCrop",
-   "isi": "Syarat suhu, curah hujan, pH, dan ketinggian maksimum tiap tanaman",
+   "isi": "Syarat suhu, curah hujan, pH, ketinggian maksimum, dan intensitas cahaya atau naungan tiap tanaman",
    "data": "Basis data EcoCrop FAO, salinan terbuka OpenCLIM",
    "lisensi": "Milik FAO; boleh dipakai untuk tujuan non-komersial dengan menyebut FAO",
-   "batas": "Tidak punya API, jadi disimpan sebagai berkas data/tanaman.json. Beberapa jenis lokal tidak ada sehingga memakai jenis kerabat",
+   "batas": "Tidak punya API, jadi disimpan sebagai berkas data/tanaman.json berisi 45 jenis. Beberapa jenis lokal tidak ada sehingga memakai jenis kerabat atau perkiraan rentang ketinggian. Rentang EcoCrop bersifat global, sehingga bisa berbeda dari pengalaman lapangan di Jawa",
    "u": "https://github.com/OpenCLIM/ecocrop"
   },
   {
    "id": "peta",
    "nama": "OpenStreetMap dan Nominatim",
-   "isi": "Peta dasar dan pencarian nama tempat",
+   "isi": "Peta dasar, pencarian nama kecamatan atau desa, dan nama tempat dari titik yang diklik",
    "data": "Kontributor OpenStreetMap",
    "lisensi": "ODbL; cantumkan OpenStreetMap",
    "batas": "Nominatim maksimal 1 pencarian per detik",
@@ -57,13 +75,16 @@
  ],
  "tanpaAPI": [
   {
-   "nama": "BMKG",
-   "ket": "API terbuka BMKG hanya berisi prakiraan cuaca 3 hari per desa dan data gempa. Data iklim historis stasiun ada di dataonline.bmkg.go.id tetapi harus masuk akun dan diunduh manual, jadi belum bisa dihubungkan otomatis."
+   "nama": "Peta kawasan hutan dan penutupan lahan KLHK",
+   "ket": "Geoportal KLHK (SIGAP) menampilkan kawasan hutan, hutan lindung dan penutupan lahan resmi, tetapi layanannya tidak dapat dihubungi secara stabil dari luar dan tidak terbuka untuk dipanggil halaman lain. Karena itu status kawasan hutan negara di titik yang tidak tercatat di WDPA perlu dicek manual di peta KLHK atau ke KPH setempat."
   },
   {
-   "nama": "Batas blok Tahura (KLHK)",
-   "ke": "",
-   "ket": "Belum ada layanan terbuka yang stabil untuk batas blok atau zonasi kawasan konservasi. Bila dinas punya berkas batas blok, simpan sebagai data/blok-djuanda.geojson dan halaman akan membacanya."
+   "nama": "Zonasi dan blok kawasan konservasi",
+   "ket": "Batas blok atau zona tiap taman hutan raya, taman nasional dan cagar alam belum tersedia sebagai data terbuka, jadi halaman ini tidak menentukan blok titik di dalam kawasan."
+  },
+  {
+   "nama": "BMKG",
+   "ket": "API terbuka BMKG hanya berisi prakiraan cuaca 3 hari per desa dan data gempa. Data iklim historis stasiun ada di dataonline.bmkg.go.id tetapi harus masuk akun dan diunduh manual, jadi belum bisa dihubungkan otomatis."
   },
   {
    "nama": "Peta tanah BBSDLP Kementan",
@@ -71,44 +92,28 @@
   }
  ],
  "pustaka": {
-  "s1": {
-   "t": "Wikipedia, Djuanda Forest Park: ketinggian 770 sampai 1.330 mdpl, Desa Ciburial, Kecamatan Cimenyan.",
-   "u": "https://en.wikipedia.org/wiki/Djuanda_Forest_Park"
-  },
-  "s2": {
-   "t": "Jurnal Rekayasa Universitas Katolik Parahyangan: luas Tahura sekitar 526,98 ha (SK 1980 menyebut 590 ha).",
-   "u": "https://journal.unpar.ac.id/index.php/rekayasa/article/view/765/749"
-  },
-  "s3": {
-   "t": "Penelitian pengelolaan Tahura Djuanda (core.ac.uk): blok perlindungan, koleksi tumbuhan dan pemanfaatan; kaliandra sebagai sumber nektar Apis cerana.",
-   "u": "https://core.ac.uk/download/290547978.pdf"
+  "kementan": {
+   "t": "Kementan, Teknologi Budi Daya Tanaman Kopi: syarat tumbuh arabika dan robusta, kelas kemiringan, naungan 30 – 50%, penaung tetap dan sementara, 200 – 500 pohon kayu per ha.",
+   "u": "https://repository.pertanian.go.id/bitstream/handle/123456789/15485/Teknologi%20Budi%20Daya%20Tanaman%20Kopi.pdf"
   },
   "s4": {
    "t": "Permen LHK P.83/2016, Pasal 43: kemitraan kehutanan dapat dilakukan di blok pemanfaatan taman hutan raya. Telah diganti Permen LHK No. 9 Tahun 2021.",
    "u": "https://faolex.fao.org/docs/pdf/ins174428.pdf"
   },
-  "s5": {
-   "t": "Detik Jabar: Stasiun Cikajang berada di 1.246 mdpl.",
-   "u": "https://www.detik.com/jabar/berita/d-7878584/hasil-tani-reaktivasi-dan-sejarah-panjang-stasiun-cikajang"
-  },
-  "s6": {
-   "t": "Perbup Garut No. 189 Tahun 2021 (Renstra Kecamatan Cikajang): 12 desa, kebun teh, hortikultura, hutan lindung, rawan longsor.",
-   "u": "https://peraturan.bpk.go.id/Download/202863/PERBUP%20NO%20189%20TH%202021%20TTG%20PERUBAHAN%20RENSTRA%20KECAMATAN%20CIKAJANG_sign.pdf"
-  },
-  "s7": {
-   "t": "Repositori Kementan: mutu kopi arabika Garut pada 1.200, 1.400 dan 1.600 mdpl.",
-   "u": "https://repository.pertanian.go.id/items/5d3f28d1-0a3f-4b2f-9a8b-451d4820f5f9/full"
-  },
-  "kementan": {
-   "t": "Kementan, Teknologi Budi Daya Tanaman Kopi: syarat tumbuh arabika dan robusta, kelas kemiringan, naungan 30 – 50%, penaung tetap dan sementara, 200 – 500 pohon kayu per ha.",
-   "u": "https://repository.pertanian.go.id/bitstream/handle/123456789/15485/Teknologi%20Budi%20Daya%20Tanaman%20Kopi.pdf"
-  },
   "s9": {
    "t": "FAO, hama hutan Asia-Pasifik: kutu loncat lamtoro Heteropsylla cubana dan musuh alaminya.",
    "u": "https://www.fao.org/4/v5020e/V5020E06.htm"
   },
+  "wc": {
+   "t": "Zanaga dkk. 2022, ESA WorldCover 10 m 2021 v200. Kelas tutupan lahan dan ketelitian peta.",
+   "u": "https://esa-worldcover.org/en"
+  },
+  "wdpa": {
+   "t": "UNEP-WCMC dan IUCN, Protected Planet: World Database on Protected Areas, diperbarui tiap bulan.",
+   "u": "https://www.protectedplanet.net/"
+  },
   "s0": {
-   "t": "Fungsi tanaman, jarak tanam, dan daftar hama selain yang dikutip: pengetahuan umum silvikultur dan entomologi, belum dikutip per sumber. Manglid belum ada di EcoCrop sehingga rentang tumbuhnya perkiraan.",
+   "t": "Fungsi tanaman, jarak tanam, dan daftar hama selain yang dikutip: pengetahuan umum silvikultur dan entomologi, belum dikutip per sumber. Cengkeh, damar, dan manglid belum ada atau datanya tidak sesuai di EcoCrop, sehingga rentang tumbuhnya perkiraan.",
    "u": ""
   }
  }

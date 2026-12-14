@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kesesuaian agroforestri</title>
 <meta name="description" content="Alat penapisan kesesuaian tanaman perkebunan dan pohon hutan untuk agroforestri, dengan data terbuka ketinggian, iklim, tanah dan serangga.">
-<meta name="claude:search" content="Alat interaktif yang menilai kecocokan tanaman perkebunan dan pohon hutan untuk agroforestri di suatu titik, dengan contoh Tahura Djuanda dan Kecamatan Cikajang. Mengambil data terbuka ketinggian dan lereng dari Open-Meteo, iklim dari NASA POWER, tanah dari SoilGrids, syarat tumbuh dari FAO EcoCrop dan catatan serangga dari GBIF, lalu menampilkan daftar tanaman berperingkat, penampang lanskap per strata tajuk, peta, dan hama serta serangga bermanfaat tiap tanaman. Tampilan hijau hutan.">
+<meta name="claude:search" content="Alat interaktif yang menilai kecocokan tanaman perkebunan dan pohon hutan untuk agroforestri di suatu titik, mulai dari nama kecamatan atau klik peta. Mengambil data terbuka ketinggian dan lereng dari Open-Meteo, iklim dari NASA POWER, tanah dari SoilGrids, tutupan lahan dari ESA WorldCover, kawasan lindung dari WDPA, syarat tumbuh dari FAO EcoCrop dan catatan serangga dari GBIF, lalu menampilkan daftar tanaman berperingkat, penampang lanskap per strata tajuk, peta, dan hama serta serangga bermanfaat tiap tanaman. Tampilan hijau hutan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -99,7 +99,8 @@ pre{background:var(--panel);border-radius:12px;padding:14px;font-size:14px;overf
 .status .ok::before{background:#6fd48f}.status .snap::before{background:#f2c14e}.status .no::before{background:#ff8a7a}.status .wait::before{background:#9fe3d9}
 .find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .find input,.coord input{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #3d7356;background:#0b2a1d;color:#fff;width:100%}
-.coord{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}
+.coord{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px}
+@media(max-width:420px){.coord{grid-template-columns:1fr 1fr}.coord .btn{grid-column:1/-1}}
 .btn{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #e9f4ec;background:#e9f4ec;color:#0f3324;cursor:pointer}
 .hits{list-style:none;margin:6px 0 0;padding:0}
 .hits button{all:unset;cursor:pointer;display:block;padding:6px 4px;color:#e9f4ec;font-size:15px;border-bottom:1px solid #2a5a40}
@@ -116,6 +117,24 @@ table.ds th,table.ds td{text-align:left;vertical-align:top;padding:10px 10px 10p
 table.ds th{font-weight:700}
 .tw{overflow-x:auto}
 .t-live{background:light-dark(#dff2e6,#173d27);color:var(--ok)}
+#map{height:260px;border-radius:14px;margin-top:10px;background:#0b2a1d}
+.hero .mapnote{color:#cfe3d6}
+.man summary,.note summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.man{background:#123f2c;border-radius:12px;padding:4px 14px 12px}
+.man summary{color:#e3f0e7}
+.mannote{font-size:15px;color:#cfe3d6;margin:4px 0 0}
+.lnk{all:unset;cursor:pointer;color:#9fe3d9;text-decoration:underline;font-size:15px;margin-top:10px;display:inline-block;min-height:32px}
+.lnk:focus-visible{outline:3px solid #f2c14e}
+.det{font-size:16px;color:#dbeee2;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{font:600 15px "Source Sans 3",sans-serif;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid #e9f4ec;background:#e9f4ec;color:#0f3324;cursor:pointer}
+.chips button span{margin-left:6px;font-weight:700}
+#adasel{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #3d7356;background:#0b2a1d;color:#fff;width:100%}
+.note{border:2px solid var(--ochre);border-radius:14px;padding:6px 18px 14px}
+.note summary{font-family:Sora,sans-serif;font-size:20px}
+.more{margin-top:14px}
+.empty{fill:#cfe3d6}
+
 </style>
 </head>
 <body>
@@ -124,20 +143,24 @@ table.ds th{font-weight:700}
 <div class="wrap hg">
 <div>
 <h1>Kesesuaian agroforestri</h1>
-<p class="lede">Pilih lokasi, lalu lihat tanaman yang cocok dipadukan, susunan tajuknya, dan serangga yang ikut datang bersamanya. Ketinggian, lereng, iklim, tanah, dan catatan serangga diambil dari layanan data terbuka.</p>
+<p class="lede">Ketik nama kecamatan atau klik peta. Halaman ini menebak apakah lahannya hutan atau kebun, lalu menyarankan tanaman yang cocok dipadukan, susunan tajuknya, dan serangga yang ikut datang. Ketinggian, lereng, iklim, tanah, tutupan lahan, dan catatan serangga diambil dari layanan data terbuka.</p>
 <div class="ctl">
-<div><span class="lab">Lokasi</span><div class="seg" id="sites"></div></div>
-<div id="custom" class="hidden">
-<label for="q">Cari nama tempat</label>
-<form class="find" id="findf"><input id="q" type="search" placeholder="Contoh: Pangalengan, Bandung" autocomplete="off"><button class="btn" type="submit">Cari</button></form>
+<div>
+<label for="q">Lokasi lahan</label>
+<form class="find" id="findf" role="search"><input id="q" type="search" placeholder="Nama kecamatan atau desa, mis. Pangalengan" autocomplete="off"><button class="btn" type="submit">Cari</button></form>
 <ul class="hits" id="hits"></ul>
-<form class="coord" id="coordf"><input id="lat" inputmode="decimal" aria-label="Lintang" placeholder="Lintang, mis. -7,2"><input id="lon" inputmode="decimal" aria-label="Bujur" placeholder="Bujur, mis. 107,6"><button class="btn" type="submit">Pakai</button></form>
+<div id="map" role="region" aria-label="Peta; klik untuk memilih titik lahan"></div>
+<p class="mapnote" id="mapnote">Atau klik peta pada titik lahan. Koordinat, ketinggian, dan kemiringan terisi otomatis.</p>
 </div>
-<div><span class="lab">Yang dicari</span><div class="seg" id="modes"></div></div>
-<div class="q" id="ask"></div>
-<div id="blkwrap"><span class="lab">Blok pengelolaan kawasan</span><div class="seg" id="bloks"></div><p class="blknote" id="blknote"></p></div>
-<div><label for="elev">Ketinggian titik lahan: <span class="rv" id="elevv"></span></label><input type="range" id="elev" step="10"></div>
-<div><span class="lab">Kemiringan lereng</span><div class="seg" id="slopes"></div></div>
+<details class="man" id="manual"><summary>Isi angka sendiri</summary>
+<p class="mannote" id="mannote">Bila angka otomatis berbeda dari kondisi lapangan, isi angka yang diketahui. Kotak yang dikosongkan tetap memakai angka otomatis.</p>
+<form class="coord" id="coordf"><input id="lat" inputmode="decimal" aria-label="Lintang" placeholder="Lintang, mis. -7,2"><input id="lon" inputmode="decimal" aria-label="Bujur" placeholder="Bujur, mis. 107,6"><button class="btn" type="submit">Pakai titik</button></form>
+<form class="coord" id="manf"><input id="melev" inputmode="numeric" aria-label="Ketinggian dalam mdpl" placeholder="Ketinggian, mdpl"><input id="mslope" inputmode="decimal" aria-label="Kemiringan dalam persen" placeholder="Kemiringan, %"><button class="btn" type="submit">Pakai angka</button></form>
+<button type="button" class="lnk" id="mauto">Kembali ke angka otomatis</button>
+</details>
+<div id="lahanwrap" class="hidden"><span class="lab">Lahan saat ini</span><p class="det" id="det"></p><div class="seg" id="arah"></div></div>
+<div id="adawrap" class="hidden"><label for="adasel">Yang sudah tumbuh di lahan</label><div class="chips" id="chips"></div>
+<select id="adasel"></select></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </div>
 </div>
@@ -148,20 +171,19 @@ table.ds th{font-weight:700}
 </div>
 </header>
 
-<main>
+<main id="hasil" class="hidden">
 <section class="band" id="kondisi"><div class="wrap">
 <h2 id="kondt">Kondisi lokasi</h2>
-<p class="lead2">Label <span class="tag t-live">data langsung</span> berarti angka baru saja diambil dari layanan terbuka. <span class="tag t-est">cuplikan</span> berarti angka diambil dari layanan yang sama pada tanggal tertulis karena layanan tidak bisa dihubungi sekarang. <span class="tag t-src">bersumber</span> berarti dikutip dari pustaka di bagian sumber.</p>
+<p class="lead2">Label <span class="tag t-live">data langsung</span> berarti angka baru saja diambil dari layanan terbuka. <span class="tag t-est">isian manual</span> berarti angka diisi sendiri dan menggantikan angka otomatis.</p>
 <div class="facts" id="facts"></div>
 <div class="rain" id="rain"></div>
-<div id="map" role="region" aria-label="Peta lokasi; klik peta untuk memilih titik lain"></div>
-<p class="mapnote" id="mapnote">Klik peta untuk menilai titik lain.</p>
 </div></section>
 
 <section class="band" id="rekomendasi" style="background:var(--panel)"><div class="wrap">
 <h2 id="rect">Tanaman yang cocok</h2>
 <p class="lead2" id="recl"></p>
 <div class="list" id="list"></div>
+<button type="button" class="copy more hidden" id="more"></button>
 </div></section>
 
 <section class="band" id="pola"><div class="wrap">
@@ -179,24 +201,26 @@ table.ds th{font-weight:700}
 <div id="topbugs" style="margin-top:10px"></div>
 </div></section>
 
-<section class="band" id="aturan"><div class="wrap">
-<h2>Aturan kawasan konservasi</h2>
+<section class="band hidden" id="aturan"><div class="wrap">
+<details class="note" open><summary>Catatan kawasan lindung</summary>
 <div id="rulesbox"></div>
+</details>
 </div></section>
 
+
+</main>
 <section class="band src" id="sumber" style="background:var(--panel)"><div class="wrap">
 <h2>Sumber dan batas data</h2>
-<p class="lead2">Cara menilai: suhu titik dihitung dari suhu grid NASA POWER yang dikoreksi ke ketinggian titik (turun 0,6 °C tiap naik 100 m). Suhu dan curah hujan tahunan dibandingkan dengan syarat FAO EcoCrop tiap tanaman; nilai suhu berbobot 60% dan hujan 40%, suhu di luar batas membuat nilai nol. Lalu ketinggian maksimum, batas ketinggian Kementan untuk kopi, kemiringan lereng, dan aturan blok kawasan ikut diperhitungkan.</p>
+<p class="lead2">Cara menilai: suhu titik dihitung dari suhu grid NASA POWER yang dikoreksi ke ketinggian titik (turun 0,6 °C tiap naik 100 m). Suhu dan curah hujan tahunan dibandingkan dengan syarat FAO EcoCrop tiap tanaman; nilai suhu berbobot 60% dan hujan 40%, suhu di luar batas membuat nilai nol. Lalu ketinggian maksimum EcoCrop, anjuran ketinggian Kementan untuk tanaman yang memilikinya, kemiringan lereng, dan cahaya ikut diperhitungkan. Cahaya dinilai dari tanaman yang sudah ada di lahan: tanaman yang akan tumbuh di bawah tajuk harus tahan naungan menurut kolom intensitas cahaya EcoCrop, dan pohon yang akan menaungi diperiksa terhadap tanaman di bawahnya yang butuh cahaya penuh. Tutupan lahan ESA WorldCover dipakai untuk menebak apakah titik itu hutan atau kebun, dan WDPA untuk memeriksa apakah titik itu berada di kawasan lindung.</p>
 <div class="tw"><table class="ds" id="dstab"></table></div>
 <h3 style="margin-top:24px">Yang belum punya layanan terbuka</h3>
 <ul id="noapi"></ul>
 <h3 style="margin-top:24px">Pustaka</h3>
 <ol id="srcs"></ol>
 </div></section>
-</main>
 
 <footer class="band foot"><div class="wrap">
-<p>Bagian dari informasiserangga.com. Hasil penilaian bersifat penapisan awal; keputusan tanam tetap memerlukan survei lapangan, analisis tanah, dan izin pengelola kawasan. Data serangga dari GBIF.org, iklim dari NASA POWER, ketinggian dari Open-Meteo (Copernicus DEM), tanah dari ISRIC SoilGrids, syarat tumbuh dari FAO EcoCrop, peta © kontributor OpenStreetMap.</p>
+<p>Bagian dari informasiserangga.com. Hasil penilaian bersifat penapisan awal; keputusan tanam tetap memerlukan survei lapangan, analisis tanah, dan izin pengelola kawasan bila lahan berada di kawasan hutan. Data serangga dari GBIF.org, iklim dari NASA POWER, ketinggian dari Open-Meteo (Copernicus DEM), tanah dari ISRIC SoilGrids, tutupan lahan dari ESA WorldCover 2021 lewat Microsoft Planetary Computer, kawasan lindung dari UNEP-WCMC dan IUCN (WDPA), syarat tumbuh dari FAO EcoCrop, peta © kontributor OpenStreetMap.</p>
 </div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
