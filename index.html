@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kesesuaian agroforestri</title>
+<meta name="description" content="Alat penapisan kesesuaian tanaman perkebunan dan pohon hutan untuk agroforestri, dengan data terbuka ketinggian, iklim, tanah dan serangga.">
+<meta name="claude:search" content="Alat interaktif yang menilai kecocokan tanaman perkebunan dan pohon hutan untuk agroforestri di suatu titik, dengan contoh Tahura Djuanda dan Kecamatan Cikajang. Mengambil data terbuka ketinggian dan lereng dari Open-Meteo, iklim dari NASA POWER, tanah dari SoilGrids, syarat tumbuh dari FAO EcoCrop dan catatan serangga dari GBIF, lalu menampilkan daftar tanaman berperingkat, penampang lanskap per strata tajuk, peta, dan hama serta serangga bermanfaat tiap tanaman. Tampilan hijau hutan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1711);--ink:light-dark(#13211a,#e7efe9);--mut:light-dark(#4b5d53,#a9bbb0);
+--line:light-dark(#d8e2dc,#24382d);--panel:light-dark(#f1f6f2,#12241a);
+--forest:#0f3324;--forest2:#164a33;--leaf:#3f8a55;--leaf2:#2b6a3f;--leaf3:#7fc28a;
+--red:light-dark(#c2352a,#ff7a6b);--ochre:light-dark(#9a6412,#e6ac4c);--teal:light-dark(#0e6f6a,#5fd0c6);
+--ok:light-dark(#1f7a3f,#6fd48f);--warn:light-dark(#9a6412,#f0b75a);--no:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+h3{font-size:19px}
+p{margin:0 0 10px}
+a{color:var(--teal)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--forest);color:#eef6f0}
+.hero a{color:#9fe3d9}
+.hg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+.lede{color:#cfe3d6;font-size:18px;margin-top:12px}
+.ctl{margin-top:20px;display:grid;gap:16px}
+.ctl label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px;color:#e3f0e7}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #3d7356;background:#123f2c;color:#e9f4ec;cursor:pointer}
+.seg button[aria-pressed=true]{background:#e9f4ec;color:#0f3324;border-color:#e9f4ec}
+.seg button:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+input[type=range]{width:100%;accent-color:#f2c14e;height:44px}
+.rv{font-family:Sora,sans-serif;font-size:22px;color:#fff}
+.q{background:#123f2c;border-radius:12px;padding:12px 14px;font-size:16px;color:#dbeee2}
+.blknote{font-size:15px;color:#cfe3d6;margin-top:8px}
+.pic{background:#0b2a1d;border-radius:16px;overflow:hidden}
+#scape{display:block;width:100%;height:440px}
+.cap{font-size:14px;color:#b9d3c2;padding:10px 14px 12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fact{background:var(--panel);border-radius:12px;padding:14px 16px}
+.fact b{display:block;font-family:Sora,sans-serif;font-size:22px;line-height:1.15;margin:2px 0 4px}
+.fact span{font-size:14px;color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.t-src{background:light-dark(#dff2e6,#173d27);color:var(--ok)}
+.t-est{background:light-dark(#fbeed6,#3b2c10);color:var(--warn)}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 5.5rem;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) 5rem}.row .why{grid-column:1/-1;order:3}}
+.nm b{font-size:18px}.nm i{display:block;color:var(--mut);font-size:15px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;border-radius:5px}
+.why{font-size:15px;color:var(--mut)}
+.why ul{margin:4px 0 0;padding-left:18px}
+.vd{font-weight:700;font-size:15px;text-align:right}
+.v-a{color:var(--ok)}.v-b{color:var(--ok)}.v-c{color:var(--warn)}.v-d,.v-x{color:var(--no)}
+.row.x .nm b{text-decoration:line-through;text-decoration-thickness:2px}
+.bugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.bug{border:1px solid var(--line);border-radius:14px;padding:16px}
+.bug h3{margin-bottom:8px}
+.bug ul{list-style:none;padding:0;margin:6px 0 0}
+.bug li{padding:3px 0;font-size:16px}
+.bug li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.pest li::before{background:var(--red)}.ben li::before{background:var(--teal)}
+.bug .h{font-size:14px;font-weight:700;margin-top:10px}
+.pest .h{color:var(--red)}.ben .h{color:var(--teal)}
+.conf{font-size:14px;color:var(--mut);margin-top:10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:22px}
+.sum div{background:var(--panel);border-radius:12px;padding:14px 16px}
+.sum b{font-family:Sora,sans-serif;font-size:30px;display:block}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.plan div{border-left:4px solid var(--leaf);padding:4px 0 4px 14px}
+.plan b{display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rule{border-radius:12px;padding:14px 16px;background:var(--panel)}
+.rule.on{outline:3px solid var(--ochre)}
+.warn{background:light-dark(#fff4e0,#2d220c);border-radius:12px;padding:14px 16px;margin-top:16px}
+.src ol{padding-left:22px;margin:0}
+.src li{margin-bottom:8px;font-size:16px}
+pre{background:var(--panel);border-radius:12px;padding:14px;font-size:14px;overflow-x:auto;max-height:340px}
+.copy{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.foot{background:var(--forest);color:#cfe3d6;font-size:15px}
+.hidden{display:none}
+.lead2{color:var(--mut);max-width:70ch;margin-bottom:18px}
+
+.status{font-size:15px;color:#cfe3d6;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+.status span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#8aa596;vertical-align:1px}
+.status .ok::before{background:#6fd48f}.status .snap::before{background:#f2c14e}.status .no::before{background:#ff8a7a}.status .wait::before{background:#9fe3d9}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.find input,.coord input{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #3d7356;background:#0b2a1d;color:#fff;width:100%}
+.coord{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}
+.btn{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #e9f4ec;background:#e9f4ec;color:#0f3324;cursor:pointer}
+.hits{list-style:none;margin:6px 0 0;padding:0}
+.hits button{all:unset;cursor:pointer;display:block;padding:6px 4px;color:#e9f4ec;font-size:15px;border-bottom:1px solid #2a5a40}
+.hits button:focus-visible{outline:3px solid #f2c14e}
+#map{height:360px;border-radius:14px;margin-top:14px;background:var(--panel)}
+.mapnote{font-size:14px;color:var(--mut);margin-top:6px}
+.rain{margin-top:16px}
+.rain svg{width:100%;height:170px;display:block}
+.top{columns:2 260px;gap:24px;padding-left:20px}
+.top li{margin-bottom:6px;break-inside:avoid}
+.cnt{font-size:14px;color:var(--mut)}
+table.ds{border-collapse:collapse;width:100%;font-size:15px}
+table.ds th,table.ds td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-top:1px solid var(--line)}
+table.ds th{font-weight:700}
+.tw{overflow-x:auto}
+.t-live{background:light-dark(#dff2e6,#173d27);color:var(--ok)}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap hg">
+<div>
+<h1>Kesesuaian agroforestri</h1>
+<p class="lede">Pilih lokasi, lalu lihat tanaman yang cocok dipadukan, susunan tajuknya, dan serangga yang ikut datang bersamanya. Ketinggian, lereng, iklim, tanah, dan catatan serangga diambil dari layanan data terbuka.</p>
+<div class="ctl">
+<div><span class="lab">Lokasi</span><div class="seg" id="sites"></div></div>
+<div id="custom" class="hidden">
+<label for="q">Cari nama tempat</label>
+<form class="find" id="findf"><input id="q" type="search" placeholder="Contoh: Pangalengan, Bandung" autocomplete="off"><button class="btn" type="submit">Cari</button></form>
+<ul class="hits" id="hits"></ul>
+<form class="coord" id="coordf"><input id="lat" inputmode="decimal" aria-label="Lintang" placeholder="Lintang, mis. -7,2"><input id="lon" inputmode="decimal" aria-label="Bujur" placeholder="Bujur, mis. 107,6"><button class="btn" type="submit">Pakai</button></form>
+</div>
+<div><span class="lab">Yang dicari</span><div class="seg" id="modes"></div></div>
+<div class="q" id="ask"></div>
+<div id="blkwrap"><span class="lab">Blok pengelolaan kawasan</span><div class="seg" id="bloks"></div><p class="blknote" id="blknote"></p></div>
+<div><label for="elev">Ketinggian titik lahan: <span class="rv" id="elevv"></span></label><input type="range" id="elev" step="10"></div>
+<div><span class="lab">Kemiringan lereng</span><div class="seg" id="slopes"></div></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</div>
+</div>
+<figure class="pic" style="margin:0">
+<svg id="scape" role="img" aria-label="Penampang lanskap agroforestri yang direkomendasikan per strata tajuk"></svg>
+<figcaption class="cap" id="scapecap"></figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+<section class="band" id="kondisi"><div class="wrap">
+<h2 id="kondt">Kondisi lokasi</h2>
+<p class="lead2">Label <span class="tag t-live">data langsung</span> berarti angka baru saja diambil dari layanan terbuka. <span class="tag t-est">cuplikan</span> berarti angka diambil dari layanan yang sama pada tanggal tertulis karena layanan tidak bisa dihubungi sekarang. <span class="tag t-src">bersumber</span> berarti dikutip dari pustaka di bagian sumber.</p>
+<div class="facts" id="facts"></div>
+<div class="rain" id="rain"></div>
+<div id="map" role="region" aria-label="Peta lokasi; klik peta untuk memilih titik lain"></div>
+<p class="mapnote" id="mapnote">Klik peta untuk menilai titik lain.</p>
+</div></section>
+
+<section class="band" id="rekomendasi" style="background:var(--panel)"><div class="wrap">
+<h2 id="rect">Tanaman yang cocok</h2>
+<p class="lead2" id="recl"></p>
+<div class="list" id="list"></div>
+</div></section>
+
+<section class="band" id="pola"><div class="wrap">
+<h2>Desain lahan per strata</h2>
+<p class="lead2" id="polal"></p>
+<div class="plan" id="plan"></div>
+</div></section>
+
+<section class="band" id="serangga" style="background:var(--panel)"><div class="wrap">
+<h2>Serangga yang ikut datang</h2>
+<p class="lead2">Setiap tanaman membawa hama yang perlu dipantau dan serangga yang ikut terbantu. Angka di samping nama ilmiah adalah jumlah catatan GBIF dalam radius 50 km dan di seluruh Indonesia.</p>
+<div class="sum" id="bugsum"></div>
+<div class="bugs" id="bugs"></div>
+<h3 style="margin-top:28px">Serangga yang paling sering tercatat dalam 25 km</h3>
+<div id="topbugs" style="margin-top:10px"></div>
+</div></section>
+
+<section class="band" id="aturan"><div class="wrap">
+<h2>Aturan kawasan konservasi</h2>
+<div id="rulesbox"></div>
+</div></section>
+
+<section class="band src" id="sumber" style="background:var(--panel)"><div class="wrap">
+<h2>Sumber dan batas data</h2>
+<p class="lead2">Cara menilai: suhu titik dihitung dari suhu grid NASA POWER yang dikoreksi ke ketinggian titik (turun 0,6 °C tiap naik 100 m). Suhu dan curah hujan tahunan dibandingkan dengan syarat FAO EcoCrop tiap tanaman; nilai suhu berbobot 60% dan hujan 40%, suhu di luar batas membuat nilai nol. Lalu ketinggian maksimum, batas ketinggian Kementan untuk kopi, kemiringan lereng, dan aturan blok kawasan ikut diperhitungkan.</p>
+<div class="tw"><table class="ds" id="dstab"></table></div>
+<h3 style="margin-top:24px">Yang belum punya layanan terbuka</h3>
+<ul id="noapi"></ul>
+<h3 style="margin-top:24px">Pustaka</h3>
+<ol id="srcs"></ol>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+<p>Bagian dari informasiserangga.com. Hasil penilaian bersifat penapisan awal; keputusan tanam tetap memerlukan survei lapangan, analisis tanah, dan izin pengelola kawasan. Data serangga dari GBIF.org, iklim dari NASA POWER, ketinggian dari Open-Meteo (Copernicus DEM), tanah dari ISRIC SoilGrids, syarat tumbuh dari FAO EcoCrop, peta © kontributor OpenStreetMap.</p>
+</div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

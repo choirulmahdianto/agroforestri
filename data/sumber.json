@@ -1,0 +1,115 @@
+{
+ "layanan": [
+  {
+   "id": "dem",
+   "nama": "Open-Meteo Elevation API",
+   "isi": "Ketinggian titik, rentang ketinggian sekitar, dan kemiringan lereng",
+   "data": "Copernicus DEM GLO-90 (resolusi ± 90 m)",
+   "lisensi": "Data Open-Meteo CC BY 4.0, gratis untuk penggunaan non-komersial sampai 10.000 panggilan per hari; DEM © Copernicus, bebas dipakai dengan menyebut sumber",
+   "batas": "Resolusi 90 m menghaluskan lereng; tebing pendek dan teras tidak terlihat",
+   "u": "https://open-meteo.com/en/docs/elevation-api"
+  },
+  {
+   "id": "iklim",
+   "nama": "NASA POWER Climatology API",
+   "isi": "Suhu rata-rata dan curah hujan bulanan, rata-rata 2001 – 2025",
+   "data": "Reanalisis MERRA-2 (sel grid ± 50 km)",
+   "lisensi": "Gratis dan terbuka, tanpa pendaftaran; cantumkan NASA POWER sebagai sumber",
+   "batas": "Satu sel grid mencakup dataran rendah dan pegunungan, jadi suhu dikoreksi ke ketinggian titik (turun 0,6 °C per 100 m). Hujan lokal di pegunungan bisa berbeda dari angka grid",
+   "u": "https://power.larc.nasa.gov/docs/services/api/"
+  },
+  {
+   "id": "tanah",
+   "nama": "ISRIC SoilGrids REST API",
+   "isi": "pH, kadar liat, karbon organik, dan kelas tanah WRB",
+   "data": "Peta tanah global resolusi 250 m hasil model",
+   "lisensi": "CC BY 4.0; batas 5 panggilan per menit",
+   "batas": "Layanan REST sedang dijeda oleh ISRIC (versi beta), jadi sering gagal. Angka hasil model, bukan pengukuran lapangan",
+   "u": "https://www.isric.org/explore/soilgrids/faq-soilgrids"
+  },
+  {
+   "id": "gbif",
+   "nama": "GBIF Occurrence API",
+   "isi": "Jumlah catatan serangga di sekitar lokasi dan catatan tiap hama atau musuh alami",
+   "data": "Kumpulan catatan dari museum, penelitian, dan pengamat warga",
+   "lisensi": "Setiap catatan berlisensi CC0, CC BY atau CC BY-NC; kutip GBIF.org",
+   "batas": "Tidak ada catatan bukan berarti serangganya tidak ada; banyak wilayah belum disurvei",
+   "u": "https://techdocs.gbif.org/en/openapi/v1/occurrence"
+  },
+  {
+   "id": "syarat",
+   "nama": "FAO EcoCrop",
+   "isi": "Syarat suhu, curah hujan, pH, dan ketinggian maksimum tiap tanaman",
+   "data": "Basis data EcoCrop FAO, salinan terbuka OpenCLIM",
+   "lisensi": "Milik FAO; boleh dipakai untuk tujuan non-komersial dengan menyebut FAO",
+   "batas": "Tidak punya API, jadi disimpan sebagai berkas data/tanaman.json. Beberapa jenis lokal tidak ada sehingga memakai jenis kerabat",
+   "u": "https://github.com/OpenCLIM/ecocrop"
+  },
+  {
+   "id": "peta",
+   "nama": "OpenStreetMap dan Nominatim",
+   "isi": "Peta dasar dan pencarian nama tempat",
+   "data": "Kontributor OpenStreetMap",
+   "lisensi": "ODbL; cantumkan OpenStreetMap",
+   "batas": "Nominatim maksimal 1 pencarian per detik",
+   "u": "https://operations.osmfoundation.org/policies/nominatim/"
+  }
+ ],
+ "tanpaAPI": [
+  {
+   "nama": "BMKG",
+   "ket": "API terbuka BMKG hanya berisi prakiraan cuaca 3 hari per desa dan data gempa. Data iklim historis stasiun ada di dataonline.bmkg.go.id tetapi harus masuk akun dan diunduh manual, jadi belum bisa dihubungkan otomatis."
+  },
+  {
+   "nama": "Batas blok Tahura (KLHK)",
+   "ke": "",
+   "ket": "Belum ada layanan terbuka yang stabil untuk batas blok atau zonasi kawasan konservasi. Bila dinas punya berkas batas blok, simpan sebagai data/blok-djuanda.geojson dan halaman akan membacanya."
+  },
+  {
+   "nama": "Peta tanah BBSDLP Kementan",
+   "ket": "Tersedia sebagai peta untuk dilihat, tanpa API terbuka."
+  }
+ ],
+ "pustaka": {
+  "s1": {
+   "t": "Wikipedia, Djuanda Forest Park: ketinggian 770 sampai 1.330 mdpl, Desa Ciburial, Kecamatan Cimenyan.",
+   "u": "https://en.wikipedia.org/wiki/Djuanda_Forest_Park"
+  },
+  "s2": {
+   "t": "Jurnal Rekayasa Universitas Katolik Parahyangan: luas Tahura sekitar 526,98 ha (SK 1980 menyebut 590 ha).",
+   "u": "https://journal.unpar.ac.id/index.php/rekayasa/article/view/765/749"
+  },
+  "s3": {
+   "t": "Penelitian pengelolaan Tahura Djuanda (core.ac.uk): blok perlindungan, koleksi tumbuhan dan pemanfaatan; kaliandra sebagai sumber nektar Apis cerana.",
+   "u": "https://core.ac.uk/download/290547978.pdf"
+  },
+  "s4": {
+   "t": "Permen LHK P.83/2016, Pasal 43: kemitraan kehutanan dapat dilakukan di blok pemanfaatan taman hutan raya. Telah diganti Permen LHK No. 9 Tahun 2021.",
+   "u": "https://faolex.fao.org/docs/pdf/ins174428.pdf"
+  },
+  "s5": {
+   "t": "Detik Jabar: Stasiun Cikajang berada di 1.246 mdpl.",
+   "u": "https://www.detik.com/jabar/berita/d-7878584/hasil-tani-reaktivasi-dan-sejarah-panjang-stasiun-cikajang"
+  },
+  "s6": {
+   "t": "Perbup Garut No. 189 Tahun 2021 (Renstra Kecamatan Cikajang): 12 desa, kebun teh, hortikultura, hutan lindung, rawan longsor.",
+   "u": "https://peraturan.bpk.go.id/Download/202863/PERBUP%20NO%20189%20TH%202021%20TTG%20PERUBAHAN%20RENSTRA%20KECAMATAN%20CIKAJANG_sign.pdf"
+  },
+  "s7": {
+   "t": "Repositori Kementan: mutu kopi arabika Garut pada 1.200, 1.400 dan 1.600 mdpl.",
+   "u": "https://repository.pertanian.go.id/items/5d3f28d1-0a3f-4b2f-9a8b-451d4820f5f9/full"
+  },
+  "kementan": {
+   "t": "Kementan, Teknologi Budi Daya Tanaman Kopi: syarat tumbuh arabika dan robusta, kelas kemiringan, naungan 30 – 50%, penaung tetap dan sementara, 200 – 500 pohon kayu per ha.",
+   "u": "https://repository.pertanian.go.id/bitstream/handle/123456789/15485/Teknologi%20Budi%20Daya%20Tanaman%20Kopi.pdf"
+  },
+  "s9": {
+   "t": "FAO, hama hutan Asia-Pasifik: kutu loncat lamtoro Heteropsylla cubana dan musuh alaminya.",
+   "u": "https://www.fao.org/4/v5020e/V5020E06.htm"
+  },
+  "s0": {
+   "t": "Fungsi tanaman, jarak tanam, dan daftar hama selain yang dikutip: pengetahuan umum silvikultur dan entomologi, belum dikutip per sumber. Manglid belum ada di EcoCrop sehingga rentang tumbuhnya perkiraan.",
+   "u": ""
+  }
+ }
+}

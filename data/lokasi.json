@@ -1,0 +1,125 @@
+{
+ "catatan": "Daftar lokasi contoh. cuplikan berisi angka yang diambil langsung dari layanan data terbuka pada tanggal yang tertulis, dipakai bila halaman tidak bisa menghubungi layanan tersebut. fakta berisi keterangan yang dikutip dari sumber di sumber.json. blokGeojson (opsional) menunjuk berkas batas blok kawasan dengan properti 'blok'.",
+ "lokasi": [
+  {
+   "id": "djuanda",
+   "nama": "Tahura Djuanda",
+   "lengkap": "Taman Hutan Raya Ir. H. Djuanda",
+   "wilayah": "Desa Ciburial, Kecamatan Cimenyan, Kabupaten Bandung",
+   "lat": -6.845,
+   "lon": 107.64,
+   "radiusGrid": 0.015,
+   "mode": "kebun",
+   "konservasi": true,
+   "blokAwal": "pemanfaatan",
+   "blokGeojson": "data/blok-djuanda.geojson",
+   "tanya": "Tanaman perkebunan apa saja yang bisa diintegrasikan di bawah tegakan hutan yang sudah ada?",
+   "tegakan": [
+    "Pinus",
+    "Mahoni",
+    "Rasamala"
+   ],
+   "fakta": [
+    {
+     "k": "Ketinggian kawasan",
+     "v": "770 – 1.330 mdpl",
+     "s": "s1"
+    },
+    {
+     "k": "Luas kawasan",
+     "v": "± 526,98 ha",
+     "n": "SK tahun 1980 menyebut 590 ha",
+     "s": "s2"
+    },
+    {
+     "k": "Status",
+     "v": "Taman hutan raya",
+     "n": "Dikelola UPTD Tahura, Dinas Kehutanan Jawa Barat",
+     "s": "s1"
+    }
+   ],
+   "cuplikan": {
+    "tanggal": "14 Desember 2026",
+    "elev": 1095,
+    "gridMin": 864,
+    "gridMax": 1306,
+    "lereng": 39,
+    "tGrid": 21.44,
+    "elevGrid": 921.68,
+    "hujanBulanan": [
+     10.86,
+     12.92,
+     10.91,
+     9.5,
+     5.73,
+     3.43,
+     2.41,
+     1.42,
+     2.97,
+     5.83,
+     9.8,
+     10.21
+    ],
+    "gbifTotal": 7975
+   }
+  },
+  {
+   "id": "cikajang",
+   "nama": "Kecamatan Cikajang",
+   "lengkap": "Kecamatan Cikajang, Kabupaten Garut",
+   "wilayah": "12 desa di dataran tinggi selatan Garut",
+   "lat": -7.367,
+   "lon": 107.8,
+   "radiusGrid": 0.05,
+   "mode": "hutan",
+   "konservasi": false,
+   "tanya": "Kopi di sini banyak ditanam monokultur. Pohon hutan apa yang perlu ditambahkan agar menjadi agroforestri?",
+   "tegakan": [
+    "Kopi arabika"
+   ],
+   "fakta": [
+    {
+     "k": "Stasiun Cikajang",
+     "v": "1.246 mdpl",
+     "s": "s5"
+    },
+    {
+     "k": "Penggunaan lahan",
+     "v": "Teh, sayuran, hutan lindung",
+     "n": "Rawan longsor di lereng; 12 desa",
+     "s": "s6"
+    },
+    {
+     "k": "Kopi di sekitarnya",
+     "v": "Arabika 1.200 – 1.600 mdpl",
+     "n": "Cikandang dan Cisurupan",
+     "s": "s7"
+    }
+   ],
+   "cuplikan": {
+    "tanggal": "14 Desember 2026",
+    "elev": 1260,
+    "gridMin": 1184,
+    "gridMax": 2149,
+    "lereng": 13.5,
+    "tGrid": 24.64,
+    "elevGrid": 368.49,
+    "hujanBulanan": [
+     11.16,
+     12.45,
+     11.69,
+     11.04,
+     7.49,
+     4.66,
+     3.16,
+     1.54,
+     3.58,
+     7.88,
+     12.33,
+     12.27
+    ],
+    "gbifTotal": 1056
+   }
+  }
+ ]
+}
