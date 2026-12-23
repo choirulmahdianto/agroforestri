@@ -181,6 +181,7 @@ function hitung(){
   const af=ringkas(arus(rc.komp,{tanpaKayu}));
   let mono=null;
   if(k&&st.arah!=="hutan"){const full=J(k.id).pokok||popK(k);mono=ringkas(arus([{...k,pop:full}],{tanpaNaungan:true,tanpaKayu}));}
+  if(!af.tb&&!af.tc){$("rcfin").innerHTML=`<p class="lead2">Belum ada tanaman dalam rancangan yang bisa dihitung untung-ruginya. Tambahkan tanaman lewat daftar di atas.</p>`;$("rcsens").innerHTML="";$("rcchart").innerHTML="";$("rcnote").innerHTML="";karbonTampil();hamaLintas();rc.terakhir=null;return;}
   const sel=(l,a,b)=>`<tr><th>${l}</th><td>${a}</td>${mono?`<td>${b}</td>`:""}</tr>`;
   const f=(v,fn)=>v==null?"tidak ada":fn(v);
   $("rcfin").innerHTML=`<div class="tw"><table class="ds fin"><tr><th></th><th>Rancangan agroforestri</th>${mono?`<th>${esc(AF.tanaman(k.id).nm)} monokultur</th>`:""}</tr>
@@ -190,14 +191,14 @@ ${k&&k.lama?sel("IRR dan balik modal","tidak dihitung, kebun sudah berproduksi; 
 ${sel(`Pendapatan kotor ${rc.tahun} tahun`,"Rp"+jt(af.tb),mono&&"Rp"+jt(mono.tb))}
 ${sel(`Biaya ${rc.tahun} tahun`,"Rp"+jt(af.tc),mono&&"Rp"+jt(mono.tc))}</table></div>`+(mono?tambahan(af,mono):"");
   const s1=ringkas(arus(rc.komp,{tanpaKayu,fB:0.8})),s3=ringkas(arus(rc.komp,{tanpaKayu,fC:1.2}));
-  $("rcsens").innerHTML=`<h3 style="margin-top:20px">Kepekaan</h3><p class="lead2">NPV rancangan agroforestri bila harga atau hasil turun 20%: <b>${rp(Math.round(s1.npv))}</b>. Bila biaya naik 20%: <b>${rp(Math.round(s3.npv))}</b>. ${s1.npv<0||s3.npv<0?"Rancangan ini rentan; periksa kembali harga dan biaya setempat.":"Rancangan tetap layak pada kedua keadaan itu."}</p>`;
+  $("rcsens").innerHTML=`<h3 style="margin-top:20px">Kepekaan</h3><p class="lead2">NPV rancangan agroforestri bila harga atau hasil turun 20%: <b>${rp(Math.round(s1.npv))}</b>. Bila biaya naik 20%: <b>${rp(Math.round(s3.npv))}</b>. ${s1.npv<0||s3.npv<0?"Rancangan ini rentan; periksa kembali harga dan biaya setempat.":s1.npv>0&&s3.npv>0?"NPV tetap positif pada kedua keadaan itu.":""}</p>`;
   grafik(af,mono);
   /* catatan */
   const est=rc.komp.some(x=>(EK(x.id)||{}).est&&!(x.ubah&&(x.ubah.harga!=null||x.ubah.hasil!=null))&&(EK(x.id).hasil||EK(x.id).kayu));
   $("rcnote").innerHTML=[
     est?"Angka bertanda perkiraan belum berasal dari survei; ganti dengan hasil dan harga setempat agar NPV dapat dipakai untuk keputusan.":"",
     tanpaKayu?"Status lahan lindung atau konservasi dipilih, jadi panen kayu tidak dihitung; pohon tetap dipertahankan.":"",
-    rc.komp.some(x=>x.peran==="ada"||x.lama)?"Tanaman yang sudah ada dihitung tanpa biaya tanam dan langsung berproduksi, jadi angka menunjukkan untung-rugi setelah pohon baru ditambahkan.":"",
+    rc.komp.some(x=>(x.peran==="ada"||x.lama)&&x.id[0]!=="_")?"Tanaman yang sudah ada dihitung tanpa biaya tanam dan langsung berproduksi, jadi angka menunjukkan untung-rugi setelah pohon baru ditambahkan.":"",
     mono?"Monokultur dihitung dengan populasi penuh tanpa naungan dan hasil per pohon yang sama; di lapangan kebun tanpa naungan bisa lebih tinggi hasilnya pada tahun awal, tetapi lebih rentan kekeringan dan erosi.":""
   ].filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join("");
   karbonTampil();hamaLintas();
