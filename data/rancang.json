@@ -1,0 +1,676 @@
+{
+ "catatan": "tajuk = diameter tajuk dewasa (m), perkiraan penyusun. pokok = populasi per ha bila ditanam sebagai tanaman pokok (dari jarak tanam). ek = parameter ekonomi per pohon: mulai = tahun panen pertama, penuh = tahun produksi penuh, hasil = satuan per pohon per tahun saat penuh, harga Rp per satuan, tanam = bibit dan tanam Rp/pohon, rawat = Rp/pohon/tahun, profil = biaya per pohon tahun 1, 2, ... (tahun terakhir berulang), kayu = panen akhir daur (rotasi tahun, vol m3/pohon, harga Rp/m3). est = angka perkiraan, ganti dengan angka setempat. jasa = tanpa pendapatan langsung (penaung, pohon lindung). naungan: kopi, tahan, matahari = cara hasil turun karena naungan. kurva = bagian dari hasil penuh pada tahun ke-1, 2, ... (tahun terakhir berulang); bila tidak ada, hasil naik lurus dari tahun mulai ke tahun penuh.",
+ "jenis": {
+  "arabika": {
+   "tajuk": 2,
+   "pokok": 1600,
+   "ek": {
+    "prod": "ceri merah",
+    "sat": "kg",
+    "mulai": 3,
+    "penuh": 6,
+    "hasil": 4,
+    "harga": 13000,
+    "profil": [
+     10800,
+     5000,
+     8100,
+     12000,
+     17700,
+     19700
+    ],
+    "naungan": "kopi",
+    "s": "teknotan",
+    "sh": "teknotan",
+    "ket": "Hasil 6.400 kg ceri per 1.600 pohon dan harga Rp13.000/kg dari kebun arabika Samarang, Garut (2025). Juni 2026 harga ceri arabika Temanggung Rp20.000 – 22.000/kg.",
+    "kurva": [
+     0,
+     0,
+     0.125,
+     0.375,
+     0.75,
+     1
+    ]
+   }
+  },
+  "robusta": {
+   "tajuk": 2.5,
+   "pokok": 1600,
+   "ek": {
+    "prod": "ceri merah",
+    "sat": "kg",
+    "mulai": 3,
+    "penuh": 6,
+    "hasil": 4,
+    "harga": 10000,
+    "profil": [
+     10800,
+     5000,
+     8100,
+     12000,
+     17700,
+     19700
+    ],
+    "naungan": "kopi",
+    "est": true,
+    "ket": "Struktur biaya mengikuti kebun arabika Garut; hasil dan harga perkiraan.",
+    "kurva": [
+     0,
+     0,
+     0.125,
+     0.375,
+     0.75,
+     1
+    ]
+   }
+  },
+  "kakao": {
+   "tajuk": 4,
+   "pokok": 1100,
+   "ek": {
+    "prod": "biji kering",
+    "sat": "kg",
+    "mulai": 3,
+    "penuh": 6,
+    "hasil": 1,
+    "harga": 60000,
+    "tanam": 15000,
+    "rawat": 15000,
+    "naungan": "tahan",
+    "est": true
+   }
+  },
+  "teh": {
+   "tajuk": 1,
+   "pokok": 13000,
+   "ek": {
+    "prod": "pucuk basah",
+    "sat": "kg",
+    "mulai": 2,
+    "penuh": 4,
+    "hasil": 0.4,
+    "harga": 3000,
+    "tanam": 1500,
+    "rawat": 1000,
+    "est": true
+   }
+  },
+  "karet": {
+   "tajuk": 8,
+   "pokok": 476,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "sawit": {
+   "tajuk": 9,
+   "pokok": 143,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "kelapa": {
+   "tajuk": 8,
+   "pokok": 156,
+   "ek": {
+    "prod": "butir",
+    "sat": "butir",
+    "mulai": 5,
+    "penuh": 8,
+    "hasil": 60,
+    "harga": 3000,
+    "tanam": 30000,
+    "rawat": 10000,
+    "est": true
+   }
+  },
+  "cengkeh": {
+   "tajuk": 6,
+   "pokok": 156,
+   "ek": {
+    "prod": "bunga kering",
+    "sat": "kg",
+    "mulai": 6,
+    "penuh": 10,
+    "hasil": 3,
+    "harga": 100000,
+    "tanam": 25000,
+    "rawat": 20000,
+    "est": true
+   }
+  },
+  "pala": {
+   "tajuk": 7,
+   "pokok": 123,
+   "ek": {
+    "prod": "biji dan fuli",
+    "sat": "kg",
+    "mulai": 6,
+    "penuh": 10,
+    "hasil": 2,
+    "harga": 80000,
+    "tanam": 30000,
+    "rawat": 15000,
+    "est": true
+   }
+  },
+  "lada": {
+   "tajuk": 1.5,
+   "pokok": 2500,
+   "ek": {
+    "prod": "lada hitam",
+    "sat": "kg",
+    "mulai": 3,
+    "penuh": 5,
+    "hasil": 1,
+    "harga": 60000,
+    "tanam": 20000,
+    "rawat": 15000,
+    "naungan": "tahan",
+    "est": true
+   }
+  },
+  "vanili": {
+   "tajuk": 1,
+   "pokok": 6600,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "kayumanis": {
+   "tajuk": 5,
+   "pokok": 1100,
+   "ek": {
+    "prod": "kulit kering",
+    "sat": "kg",
+    "kayu": {
+     "rotasi": 10,
+     "hasil": 10,
+     "harga": 30000,
+     "sat": "kg kulit"
+    },
+    "tanam": 5000,
+    "rawat": 2000,
+    "est": true
+   }
+  },
+  "aren": {
+   "tajuk": 7,
+   "pokok": 100,
+   "ek": {
+    "prod": "gula aren",
+    "sat": "kg",
+    "mulai": 8,
+    "penuh": 10,
+    "hasil": 30,
+    "harga": 20000,
+    "tanam": 15000,
+    "rawat": 5000,
+    "est": true
+   }
+  },
+  "pinang": {
+   "tajuk": 3,
+   "pokok": 1370,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "kemiri": {
+   "tajuk": 12,
+   "pokok": 100,
+   "ek": {
+    "prod": "biji",
+    "sat": "kg",
+    "mulai": 4,
+    "penuh": 8,
+    "hasil": 30,
+    "harga": 10000,
+    "tanam": 15000,
+    "rawat": 5000,
+    "est": true
+   }
+  },
+  "mete": {
+   "tajuk": 10,
+   "pokok": 100,
+   "ek": {
+    "prod": "gelondong",
+    "sat": "kg",
+    "mulai": 4,
+    "penuh": 8,
+    "hasil": 10,
+    "harga": 15000,
+    "tanam": 15000,
+    "rawat": 8000,
+    "naungan": "matahari",
+    "est": true
+   }
+  },
+  "alpukat": {
+   "tajuk": 8,
+   "pokok": 100,
+   "ek": {
+    "prod": "buah",
+    "sat": "kg",
+    "mulai": 4,
+    "penuh": 7,
+    "hasil": 100,
+    "harga": 20000,
+    "tanam": 40000,
+    "rawat": 25000,
+    "s": "teknotan",
+    "est": true,
+    "ket": "Harga Rp20.000/kg dan hasil ± 8.333 kg per 70 pohon pada tahun ke-7 dari kebun Samarang, Garut; biaya bibit dan rawat perkiraan."
+   }
+  },
+  "durian": {
+   "tajuk": 12,
+   "pokok": 100,
+   "ek": {
+    "prod": "buah",
+    "sat": "kg",
+    "mulai": 6,
+    "penuh": 10,
+    "hasil": 100,
+    "harga": 25000,
+    "tanam": 50000,
+    "rawat": 30000,
+    "est": true
+   }
+  },
+  "petai": {
+   "tajuk": 12,
+   "pokok": 100,
+   "ek": {
+    "prod": "papan",
+    "sat": "kg",
+    "mulai": 5,
+    "penuh": 8,
+    "hasil": 40,
+    "harga": 15000,
+    "tanam": 20000,
+    "rawat": 10000,
+    "est": true
+   }
+  },
+  "jengkol": {
+   "tajuk": 10,
+   "pokok": 100,
+   "ek": {
+    "prod": "biji",
+    "sat": "kg",
+    "mulai": 5,
+    "penuh": 8,
+    "hasil": 60,
+    "harga": 15000,
+    "tanam": 20000,
+    "rawat": 10000,
+    "est": true
+   }
+  },
+  "nangka": {
+   "tajuk": 8,
+   "pokok": 156,
+   "ek": {
+    "prod": "buah",
+    "sat": "kg",
+    "mulai": 4,
+    "penuh": 7,
+    "hasil": 100,
+    "harga": 5000,
+    "tanam": 20000,
+    "rawat": 10000,
+    "est": true
+   }
+  },
+  "manggis": {
+   "tajuk": 6,
+   "pokok": 156,
+   "ek": {
+    "prod": "buah",
+    "sat": "kg",
+    "mulai": 9,
+    "penuh": 12,
+    "hasil": 50,
+    "harga": 15000,
+    "tanam": 40000,
+    "rawat": 15000,
+    "est": true
+   }
+  },
+  "pisang": {
+   "tajuk": 4,
+   "pokok": 1100,
+   "ek": {
+    "prod": "tandan",
+    "sat": "kg",
+    "mulai": 1,
+    "penuh": 2,
+    "hasil": 15,
+    "harga": 4000,
+    "tanam": 10000,
+    "rawat": 8000,
+    "naungan": "tahan",
+    "est": true
+   }
+  },
+  "kapulaga": {
+   "tajuk": 1.5,
+   "pokok": 4400,
+   "ek": {
+    "prod": "buah kering",
+    "sat": "kg",
+    "mulai": 2,
+    "penuh": 3,
+    "hasil": 0.5,
+    "harga": 40000,
+    "tanam": 3000,
+    "rawat": 2000,
+    "naungan": "tahan",
+    "est": true
+   }
+  },
+  "jahe": {
+   "tajuk": 0.4,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "kunyit": {
+   "tajuk": 0.4,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "nilam": {
+   "tajuk": 0.8,
+   "pokok": 27000,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "lamtoro": {
+   "tajuk": 5,
+   "pokok": null,
+   "ek": {
+    "tanam": 5000,
+    "rawat": 2000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "dadap": {
+   "tajuk": 6,
+   "pokok": null,
+   "ek": {
+    "tanam": 5000,
+    "rawat": 2000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "gamal": {
+   "tajuk": 5,
+   "pokok": null,
+   "ek": {
+    "tanam": 5000,
+    "rawat": 2000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "kaliandra": {
+   "tajuk": 4,
+   "pokok": null,
+   "ek": {
+    "tanam": 5000,
+    "rawat": 2000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "tephrosia": {
+   "tajuk": 2,
+   "pokok": null,
+   "ek": {
+    "tanam": 5000,
+    "rawat": 2000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "rasamala": {
+   "tajuk": 12,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "damar": {
+   "tajuk": 10,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "pinus": {
+   "tajuk": 7,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "sengon": {
+   "tajuk": 10,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 8,
+     "vol": 0.4,
+     "harga": 390000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "s": "permenhut2",
+    "sv": "krisnawati",
+    "ket": "Daur 8 tahun dan riap dari Krisnawati dkk. (2011); harga patokan PNBP Jawa Rp390.000/m³ kayu bulat besar (Permenhut 2/2025), biasanya di bawah harga pasar. Volume per pohon perkiraan."
+   }
+  },
+  "suren": {
+   "tajuk": 8,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 15,
+     "vol": 0.6,
+     "harga": 1000000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true
+   }
+  },
+  "mahoni": {
+   "tajuk": 10,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 20,
+     "vol": 0.8,
+     "harga": 1550000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "s": "permenhut2",
+    "est": true
+   }
+  },
+  "jati": {
+   "tajuk": 8,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 20,
+     "vol": 0.5,
+     "harga": 3500000
+    },
+    "tanam": 10000,
+    "rawat": 3000,
+    "s": "permenhut2",
+    "est": true
+   }
+  },
+  "puspa": {
+   "tajuk": 10,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  },
+  "manglid": {
+   "tajuk": 7,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 12,
+     "vol": 0.5,
+     "harga": 1000000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true
+   }
+  },
+  "jabon": {
+   "tajuk": 8,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 8,
+     "vol": 0.4,
+     "harga": 390000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "s": "permenhut2",
+    "est": true
+   }
+  },
+  "gmelina": {
+   "tajuk": 8,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 10,
+     "vol": 0.4,
+     "harga": 390000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true
+   }
+  },
+  "mindi": {
+   "tajuk": 8,
+   "pokok": null,
+   "ek": {
+    "kayu": {
+     "rotasi": 10,
+     "vol": 0.3,
+     "harga": 390000
+    },
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true
+   }
+  },
+  "cemara": {
+   "tajuk": 6,
+   "pokok": null,
+   "ek": {
+    "tanam": 8000,
+    "rawat": 3000,
+    "est": true,
+    "jasa": true
+   }
+  }
+ },
+ "pustaka": {
+  "teknotan": {
+   "t": "Ciptaningtyas D., Abdurrahman M.Z., Asdak C., Thoriq A. 2025. Analisis kelayakan finansial usahatani kopi monokultur dan agroforestri (Kelompok Tani Bina Bakti, Sub-DAS Cikamiri, Garut). TEKNOTAN 19(3). NPV, B/C, IRR; suku bunga 14%.",
+   "u": "https://jurnal.unpad.ac.id/teknotan/article/view/62906"
+  },
+  "permenhut2": {
+   "t": "Peraturan Menteri Kehutanan No. 2 Tahun 2025, Lampiran III: harga patokan hasil hutan wilayah Jawa dan Madura (sengon dan jabon Rp390.000/m³, mahoni Rp1.550.000/m³, jati Rp3.500.000/m³ kayu bulat besar). Harga patokan PNBP, bukan harga pasar.",
+   "u": "https://peraturan.go.id/files/permenhut-no-2-tahun-2025.pdf"
+  },
+  "krisnawati": {
+   "t": "Krisnawati H., Varis E., Kallio M., Kanninen M. 2011. Paraserianthes falcataria: ekologi, silvikultur dan produktivitas. CIFOR, Bogor. Daur ekonomi Perhutani ± 8 tahun; riap 10 – 40 m³/ha/tahun.",
+   "u": "https://www.cifor-icraf.org/publications/pdf_files/Books/BKrisnawati1109.pdf"
+  },
+  "noordwijk2002": {
+   "t": "van Noordwijk M., Rahayu S., Hairiah K., Wulan Y.C., Farida A., Verbist B. 2002. Carbon stock assessment for a forest-to-coffee conversion landscape in Sumber-Jaya (Lampung). Science in China (C) 45: 75 – 86. Rata-rata waktu C tersimpan: hutan primer 262, hutan sekunder muda 96, kopi multistrata 82, kopi monokultur 52 Mg C/ha.",
+   "u": "https://repository.ipb.ac.id/jspui/bitstream/123456789/30099/1/www.globalcarbonproject.org%20global%20pdf%20landuse_Canadell_Zhou_Noble2003%20Noordwijk_yc0075.pdf"
+  },
+  "icrafposter": {
+   "t": "ICRAF Asia Tenggara, poster PO0119-08: penambahan C di atas tanah kopi multistrata ± 0,9 dan kopi naungan ± 0,6 Mg C/ha/tahun (Sumberjaya).",
+   "u": "https://cifor-icraf.org/publications/sea/Publications/files/poster/PO0119-08.pdf"
+  },
+  "sotopinto2000": {
+   "t": "Soto-Pinto L., Perfecto I., Castillo-Hernandez J., Caballero-Nieto J. 2000. Shade effect on coffee production at the northern Tzeltal zone of Chiapas, Mexico. Agriculture, Ecosystems & Environment 80: 61 – 69. Hasil kopi tidak turun pada naungan sedang dan turun pada naungan di atas ± 50%.",
+   "u": "https://doi.org/10.1016/S0167-8809(00)00134-1"
+  },
+  "pl9": {
+   "t": "Peraturan Menteri LHK No. 9 Tahun 2021 tentang Pengelolaan Perhutanan Sosial: Pasal 3 (skema per fungsi hutan), Pasal 8 (jangka 35 tahun), Pasal 22 (HKm paling luas 15 ha per KK), Pasal 51 ayat (8) (bagi hasil kemitraan kehutanan).",
+   "u": "https://peraturan.bpk.go.id/Details/235324/permen-lhk-no-9-tahun-2021"
+  },
+  "permenhut8": {
+   "t": "Peraturan Menteri Kehutanan No. 8 Tahun 2026 tentang Rencana Kehutanan Tingkat Nasional 2011 – 2030, Lampiran I: KHDPK SK.287/2022 ± 1,1 juta ha; SK 148/2025 menetapkan wilayah kelola Perhutani 1,38 juta ha.",
+   "u": "https://jdih.kehutanan.go.id/new2/uploads/files/PERMENHUT_8_2026.pdf"
+  },
+  "ap2si": {
+   "t": "AP2SI, 29 Mei 2026. Dinamika kebijakan KHDPK: Kepmenhut No. 149/2025 (8 April 2025) mencabut keputusan sebelumnya; alokasi perhutanan sosial di KHDPK menjadi 583.629 ha.",
+   "u": "https://ap2si.id/2026/05/29/dinamika-kebijakan-dan-penyempitan-perhutanan-sosial-di-khdpk-mengancam-kepastian-hak-dan-perlindungan-sosial-ekologi-masyarakat-pulau-jawa/"
+  },
+  "openmeteo": {
+   "t": "Open-Meteo Climate API: keluaran model CMIP6 HighResMIP (skenario mendekati RCP8.5), diturunkan skalanya ke 10 km dengan acuan ERA5-Land dan dikoreksi bias. Data CC BY 4.0.",
+   "u": "https://open-meteo.com/en/docs/climate-api"
+  }
+ }
+}

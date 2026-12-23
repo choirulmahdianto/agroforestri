@@ -135,6 +135,31 @@ table.ds th{font-weight:700}
 .more{margin-top:14px}
 .empty{fill:#cfe3d6}
 
+.proy{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.ni{font:16px "Source Sans 3",sans-serif;width:7.5em;min-height:40px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+table.rc td{vertical-align:middle}
+table.rc .x{font:700 20px "Source Sans 3",sans-serif;min-width:40px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#rcsel{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:12px;max-width:100%}
+.sum span{display:block;font-size:14px;color:var(--mut)}
+.sum b.ok{color:var(--ok)}.sum b.warn{color:var(--warn)}.sum b.no{color:var(--no)}
+.rcg{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+@media(max-width:800px){.rcg{grid-template-columns:minmax(0,1fr)}}
+#denah svg{width:100%;max-width:360px;border-radius:12px;display:block}
+.leg{list-style:none;padding:0;margin:10px 0 6px;font-size:15px}
+.leg li{margin:3px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.asum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:8px 0 18px}
+.asum label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.asum .ni{width:100%}
+table.fin td,table.fin th{padding-right:18px}
+#rcchart svg{width:100%;height:220px;display:block;margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.seg2{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.seg2 button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--leaf2);color:#fff;border-color:var(--leaf2)}
+#pbtn{margin-top:16px}
+#pstat{font-size:15px;color:var(--mut);margin-top:8px}
+@media print{.hero .ctl,#map,.tools,#rcsel,.x,#pbtn,.foot,#more,#scape{display:none!important}.band{padding:12px 0}.hero{background:none;color:#000}.lede{color:#000}body{font-size:13px}.ni{border:none;width:auto}}
+
 </style>
 </head>
 <body>
@@ -177,6 +202,11 @@ table.ds th{font-weight:700}
 <p class="lead2">Label <span class="tag t-live">data langsung</span> berarti angka baru saja diambil dari layanan terbuka. <span class="tag t-est">isian manual</span> berarti angka diisi sendiri dan menggantikan angka otomatis.</p>
 <div class="facts" id="facts"></div>
 <div class="rain" id="rain"></div>
+<h3 style="margin-top:24px">Iklim 2030 – 2049</h3>
+<p class="lead2" style="margin:4px 0 0">Hitung bagaimana kecocokan tiap tanaman berubah bila iklim berubah, memakai rata-rata tiga model iklim global.</p>
+<button type="button" class="copy" id="pbtn">Hitung proyeksi 2030 – 2049</button>
+<p id="pstat" role="status" aria-live="polite"></p>
+<div id="pout" style="margin-top:12px"></div>
 </div></section>
 
 <section class="band" id="rekomendasi" style="background:var(--panel)"><div class="wrap">
@@ -192,6 +222,33 @@ table.ds th{font-weight:700}
 <div class="plan" id="plan"></div>
 </div></section>
 
+<section class="band hidden" id="rancang"><div class="wrap">
+<h2>Rancang pola dan hitung untung-rugi</h2>
+<p class="lead2" id="rcl"></p>
+<div class="tw"><table class="ds rc" id="rctab"></table></div>
+<select id="rcsel" aria-label="Tambah tanaman ke rancangan"></select>
+<button type="button" class="lnk" id="rcreset" style="color:var(--teal);margin-left:12px">Kembali ke rancangan awal</button>
+<h3 style="margin-top:26px">Naungan dan susunan</h3>
+<div class="rcg"><div id="denah"></div><div><div class="sum" id="rcnaung"></div></div></div>
+<h3 style="margin-top:26px">Untung-rugi</h3>
+<form class="asum" id="rcasum" onsubmit="return false">
+<div><label for="rluas">Luas lahan (ha)</label><input class="ni" id="rluas" inputmode="decimal"></div>
+<div><label for="rbunga">Suku bunga (% per tahun)</label><input class="ni" id="rbunga" inputmode="decimal"></div>
+<div><label for="rtahun">Jangka analisis (tahun)</label><input class="ni" id="rtahun" inputmode="numeric"></div>
+<div><label for="rtetap">Biaya tetap (Rp/ha/tahun)</label><input class="ni" id="rtetap" inputmode="numeric"></div>
+</form>
+<div id="rcfin"></div>
+<div id="rcsens"></div>
+<div id="rcchart"></div>
+<ul class="lead2" id="rcnote" style="margin-top:14px"></ul>
+<h3 style="margin-top:26px">Karbon</h3>
+<div id="rckarbon"></div>
+<h3 style="margin-top:26px">Status lahan dan jalur izin</h3>
+<div class="seg2" id="izinseg" role="group" aria-label="Status lahan"></div>
+<div id="izinbox"></div>
+<div class="tools"><button type="button" class="copy" id="rclink">Salin tautan rancangan</button><button type="button" class="copy" id="rccsv">Unduh arus kas (CSV)</button><button type="button" class="copy" id="rcprint">Cetak atau simpan PDF</button></div>
+</div></section>
+
 <section class="band" id="serangga" style="background:var(--panel)"><div class="wrap">
 <h2>Serangga yang ikut datang</h2>
 <p class="lead2">Setiap tanaman membawa hama yang perlu dipantau dan serangga yang ikut terbantu. Angka di samping nama ilmiah adalah jumlah catatan GBIF dalam radius 50 km dan di seluruh Indonesia.</p>
@@ -199,6 +256,7 @@ table.ds th{font-weight:700}
 <div class="bugs" id="bugs"></div>
 <h3 style="margin-top:28px">Serangga yang paling sering tercatat dalam 25 km</h3>
 <div id="topbugs" style="margin-top:10px"></div>
+<div id="hamalintas"></div>
 </div></section>
 
 <section class="band hidden" id="aturan"><div class="wrap">
@@ -224,6 +282,7 @@ table.ds th{font-weight:700}
 </div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
+<script src="rancang.js?v=8"></script>
 </body>
 </html>

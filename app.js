@@ -156,10 +156,10 @@ async function namaTempat(L){
 }
 function titikBaru(lat,lon,nama,opt={}){
   st.lok={lat,lon,lengkap:nama||`titik ${dec(lat,4)}, ${dec(lon,4)}`,manual:!!opt.manual};
-  st.env={};st.src={};st.gbif={};st.arahUser=false;st.semua=false;st.man={elev:null,lereng:null};
+  st.env={};st.src={};st.gbif={};st.arahUser=false;st.semua=false;st.man={elev:null,lereng:null};st.proyeksi=null;
+  if(!opt.dariHash)st.hashEx={};
   $("melev").value="";$("mslope").value="";
   if(!st.adaUser)st.ada=adaAwal(st.arah);
-  const h=`#titik=${lat.toFixed(5)},${lon.toFixed(5)}`;if(location.hash!==h)history.replaceState(null,"",h);
   $("hasil").classList.remove("hidden");
   render();petaKe(st.lok);muatLangsung();
   if(!nama)namaTempat(st.lok);
@@ -322,6 +322,12 @@ function rain(){
   s+=`<line x1="0" x2="${W}" y1="${y60}" y2="${y60}" stroke="var(--ochre)" stroke-dasharray="4 5"/></svg>`;
   $("rain").innerHTML=`<h3>Hujan bulanan (mm)</h3><p class="lead2" style="margin:4px 0 0">Garis putus-putus 60 mm adalah batas bulan kering; batang cokelat menandai bulan kering.</p>`+s;
 }
+function proyLi(x){
+  if(!st.proyeksi||x.sc==null||x.c==="x")return"";
+  const y=nilaiProyeksi(x.p);if(!y||y.sc==null)return"";
+  const d=y.sc-x.sc,cls=y.sc<40?"v-d":d<=-10?"v-c":"v-b";
+  return ` <span class="proy ${cls}">${st.proyeksi.label}: ${y.sc} (${d>0?"+":""}${d}), ${esc(y.v.toLowerCase())}</span>`;
+}
 function list(Lr){
   const A=adaList(),h=E();
   $("rect").textContent=st.arah==="hutan"?"Tanaman perkebunan yang cocok di hutan ini":"Tanaman untuk menjadikan kebun ini agroforestri";
@@ -334,7 +340,7 @@ function list(Lr){
   const sisa=Lr.length-tampil.length;
   $("list").innerHTML=tampil.map(x=>`<div class="row ${x.c==="x"?"x":""}">
 <div class="nm"><b>${esc(x.p.nm)}</b><i>${esc(x.p.lt)} · ${esc(JENIS[x.p.jenis].toLowerCase())} · ${esc(STR[x.p.st].nm.toLowerCase())}</i>${x.est||(x.p.ec&&x.p.ec.kerabat)?` <span class="tag t-est">${x.est?"perkiraan":"data kerabat"}</span>`:""}</div>
-<div class="why">${esc(x.p.fn)}<div class="bar"><i style="width:${x.sc==null||x.c==="x"?0:x.sc}%;background:${col[x.c]}"></i></div><ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+<div class="why">${esc(x.p.fn)}${proyLi(x)}<div class="bar"><i style="width:${x.sc==null||x.c==="x"?0:x.sc}%;background:${col[x.c]}"></i></div><ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
 <div class="vd v-${x.c}">${x.sc==null||x.c==="x"?"":x.sc+"<br>"}${esc(x.v)}</div></div>`).join("")||`<p>Semua tanaman di daftar dinilai tidak cocok di titik ini.</p>`;
   const b=$("more");
   b.classList.toggle("hidden",!st.semua&&sisa===0);
@@ -471,20 +477,45 @@ $("manf").addEventListener("submit",e=>{
 });
 $("mauto").addEventListener("click",()=>{st.man={elev:null,lereng:null};$("melev").value="";$("mslope").value="";render();});
 
-function render(){controls();status();draw();if(!st.lok)return;facts();const Lr=kandidat();list(Lr);plan(Lr);bugs(Lr);rules();}
+/* alamat halaman menyimpan titik, tanaman yang ada, dan isian rancangan, sehingga bisa dibagikan */
+function hashTitik(){return st.lok?`titik=${st.lok.lat.toFixed(5)},${st.lok.lon.toFixed(5)}`:"";}
+function tulisHash(){
+  if(!st.lok)return;
+  const bag=[hashTitik()];
+  if(st.adaUser)bag.push("ada="+st.ada.map(encodeURIComponent).join(","));
+  if(st.arahUser)bag.push("lahan="+st.arah);
+  AF.hooks.forEach(h=>{if(h.hash){const x=h.hash();if(x)bag.push(x);}});
+  const h="#"+bag.join("&");if(location.hash!==h)history.replaceState(null,"",h);
+}
+function render(){controls();status();draw();if(!st.lok)return;facts();const Lr=kandidat();list(Lr);plan(Lr);bugs(Lr);rules();AF.hooks.forEach(h=>{try{h.render&&h.render(Lr);}catch(e){console.error(e);}});tulisHash();}
 
 function dariHash(){
-  const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^titik=(-?[\d.]+),(-?[\d.]+)$/);
-  if(m)titikBaru(+m[1],+m[2]);else render();
+  const h=location.hash.slice(1),m=h.match(/^titik=(-?[\d.]+),(-?[\d.]+)(?:&(.*))?$/);
+  if(!m){render();return;}
+  const ex={};(m[3]||"").split("&").forEach(p=>{const i=p.indexOf("=");if(i>0)ex[p.slice(0,i)]=decodeURIComponent(p.slice(i+1));});
+  st.hashEx=ex;
+  if(ex.ada){const v=ex.ada.split(",").filter(x=>tanaman(x));if(v.length){st.ada=v;st.adaUser=true;}}
+  titikBaru(+m[1],+m[2],null,{dariHash:true});
+  if(ex.lahan&&ARAH[ex.lahan]){st.arah=ex.lahan;st.arahUser=true;render();}
 }
-window.addEventListener("hashchange",()=>{const cur=st.lok&&`#titik=${st.lok.lat.toFixed(5)},${st.lok.lon.toFixed(5)}`;if(location.hash!==cur)dariHash();});
+window.addEventListener("hashchange",()=>{const t=location.hash.slice(1).split("&")[0];if(!st.lok||t!==hashTitik())dariHash();});
 
+/* antarmuka untuk modul rancangan (rancang.js) */
+function nilaiProyeksi(p){
+  const P=st.proyeksi;if(!P||st.env.tGrid==null||!st.env.hujanBulanan)return null;
+  const t0=st.env.tGrid,h0=st.env.hujanBulanan;
+  st.env.tGrid=t0+P.dT;st.env.hujanBulanan=h0.map((v,i)=>v*P.rasio[i]);
+  try{return nilai(p);}finally{st.env.tGrid=t0;st.env.hujanBulanan=h0;}
+}
+const AF=window.AF={st,hooks:[],PL:()=>PL,SUM:()=>SUM,kandidat,pilih,nilai,nilaiProyeksi,tanaman,adaList,E,S,suhu,hujanTahunan,bulanKering,diKawasan,render,esc,fmt,dec,num,sebut,kapital,STR,JENIS,HARI};
 async function mulai(){
   try{
-    const [a,c]=await Promise.all(["data/tanaman.json?v=7","data/sumber.json?v=7"].map(u=>getJSON(u,10000)));
+    const [a,c]=await Promise.all(["data/tanaman.json?v=8","data/sumber.json?v=8"].map(u=>getJSON(u,10000)));
     PL=a.tanaman;SUM=c;
   }catch(e){document.querySelector("header").insertAdjacentHTML("afterend",`<p class="band warn">Berkas data tidak dapat dibaca (${esc(e.message)}). Buka halaman lewat server web, bukan langsung dari berkas.</p>`);return;}
-  sumber();siapkanPeta();dariHash();
+  sumber();siapkanPeta();
+  AF.hooks.forEach(h=>{try{h.mulai&&h.mulai();}catch(e){console.error(e);}});
+  dariHash();
   if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>draw()).observe(svg);
 }
 mulai();
