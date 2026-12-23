@@ -48,6 +48,23 @@ async function ambilDEM(lat,lon,r){
   const lereng=Math.hypot((ea-w)/mx,(n-s)/my)*100;
   return{elev:c,gridMin:Math.min(...g),gridMax:Math.max(...g),lereng};
 }
+/* cadangan bila Open-Meteo tidak menjawab: ubin ketinggian Terrarium (AWS Terrain Tiles, z12 ± 38 m) */
+async function ambilDEMcadangan(lat,lon,r){
+  const Z=12,n=Math.pow(2,Z),tiles={};
+  const px=(a,b)=>{const x=(b+180)/360*n*256,lr=a*Math.PI/180,y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n*256;return[x,y];};
+  const ubin=async(tx,ty)=>{const k=tx+"/"+ty;if(!tiles[k])tiles[k]=(async()=>{
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
+    try{const res=await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${tx}/${ty}.png`,{signal:ac.signal});if(!res.ok)throw new Error("HTTP "+res.status);
+      const bmp=await createImageBitmap(await res.blob()),cv=document.createElement("canvas");cv.width=cv.height=256;const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(bmp,0,0);return g.getImageData(0,0,256,256).data;}
+    finally{clearTimeout(t);}})();return tiles[k];};
+  const tinggi=async(a,b)=>{const[x,y]=px(a,b),tx=Math.floor(x/256),ty=Math.floor(y/256),d=await ubin(tx,ty),i=((Math.floor(y)-ty*256)*256+(Math.floor(x)-tx*256))*4;return d[i]*256+d[i+1]+d[i+2]/256-32768;};
+  const g=[];for(let i=0;i<7;i++)for(let j=0;j<7;j++)g.push([lat-r+i*r/3,lon-r+j*r/3]);
+  const d=0.001,pt=[[lat,lon],[lat+d,lon],[lat-d,lon],[lat,lon+d],[lat,lon-d]];
+  const e=await Promise.all(g.concat(pt).map(([a,b])=>tinggi(a,b)));
+  const gg=e.slice(0,49).filter(v=>v>-100),[c,nn,s,ea,w]=e.slice(49);
+  const my=2*d*111320,mx=2*d*111320*Math.cos(lat*Math.PI/180);
+  return{elev:c,gridMin:Math.min(...gg),gridMax:Math.max(...gg),lereng:Math.hypot((ea-w)/mx,(nn-s)/my)*100,cadangan:true};
+}
 /* iklim rata-rata 2001 – 2025 dari NASA POWER */
 async function ambilIklim(lat,lon){
   const j=await getJSON(`https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR&community=AG&longitude=${lon.toFixed(4)}&latitude=${lat.toFixed(4)}&format=JSON`,20000);
@@ -129,7 +146,7 @@ async function muatLangsung(){
   ["dem","iklim","tanah","tutupan","kawasan","gbif"].forEach(k=>{st.src[k]="wait";});status();
   const job=(k,p,ok)=>p.then(v=>{if(id!==st.req)return;ok(v);st.src[k]="ok";}).catch(()=>{if(id!==st.req)return;st.src[k]="no";}).finally(()=>{if(id===st.req)render();});
   await Promise.all([
-    job("dem",ambilDEM(L.lat,L.lon,0.02),v=>Object.assign(st.env,v)),
+    job("dem",ambilDEM(L.lat,L.lon,0.02).catch(()=>ambilDEMcadangan(L.lat,L.lon,0.02)),v=>Object.assign(st.env,v)),
     job("iklim",ambilIklim(L.lat,L.lon),v=>Object.assign(st.env,v)),
     job("tanah",ambilTanah(L.lat,L.lon),v=>{st.env.tanah=v;}),
     job("tutupan",ambilTutupan(L.lat,L.lon),v=>{st.env.tutupan=v;if(!st.arahUser)aturArah(v.pohon>=0.5?"hutan":"kebun");}),
@@ -290,10 +307,10 @@ function facts(){
   const F=[];
   F.push(["Koordinat",`${dec(L.lat,5)}, ${dec(L.lon,5)}`,L.lengkap,L.manual?tagMan:""]);
   if(st.man.elev!=null)F.push(["Ketinggian titik",`${fmt(h)} mdpl`,e.elev!=null?`Angka otomatis ${fmt(e.elev)} mdpl`:"Diisi sendiri",tagMan]);
-  else if(e.elev!=null)F.push(["Ketinggian titik",`${fmt(e.elev)} mdpl`,`Sekitar titik: ${fmt(e.gridMin)} – ${fmt(e.gridMax)} mdpl`,tagLive("dem")]);
+  else if(e.elev!=null)F.push(["Ketinggian titik",`${fmt(e.elev)} mdpl`,`Sekitar titik: ${fmt(e.gridMin)} – ${fmt(e.gridMax)} mdpl`+(e.cadangan?". Open-Meteo tidak menjawab, jadi dibaca dari AWS Terrain Tiles":""),tagLive("dem")]);
   else F.push(["Ketinggian titik",st.src.dem==="wait"?"Memuat…":"Belum ada",st.src.dem==="wait"?"Menghubungi Open-Meteo":"Isi lewat bagian Isi angka sendiri",""]);
   if(st.man.lereng!=null)F.push(["Kemiringan lereng",`± ${fmt(s)}%`,SLOPE[kelasLereng(s)].nm+(e.lereng!=null?`; angka otomatis ${fmt(e.lereng)}%`:""),tagMan]);
-  else if(e.lereng!=null)F.push(["Kemiringan lereng",`± ${fmt(e.lereng)}%`,SLOPE[kelasLereng(e.lereng)].nm+"; diukur dari DEM 90 m",tagLive("dem")]);
+  else if(e.lereng!=null)F.push(["Kemiringan lereng",`± ${fmt(e.lereng)}%`,SLOPE[kelasLereng(e.lereng)].nm+(e.cadangan?"; diukur dari ubin ketinggian ± 38 m":"; diukur dari DEM 90 m"),tagLive("dem")]);
   if(T!=null)F.push(["Suhu rata-rata",`${dec(T)} °C`,`Pada ${fmt(h)} mdpl, dikoreksi dari grid NASA POWER`,tagLive("iklim")]);
   else F.push(["Suhu dan hujan",st.src.iklim==="wait"?"Memuat…":st.src.iklim==="no"?"Tidak tersedia":"Menunggu ketinggian",st.src.iklim==="no"?"NASA POWER tidak dapat dihubungi; muat ulang halaman nanti":st.src.iklim==="wait"?"Menghubungi NASA POWER":"Suhu dihitung dari ketinggian titik",""]);
   if(R!=null)F.push(["Curah hujan",`± ${fmt(R)} mm/thn`,`${bk} bulan kering (di bawah 60 mm), rata-rata 2001 – 2025`,tagLive("iklim")]);

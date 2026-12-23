@@ -10,6 +10,15 @@
    "u": "https://open-meteo.com/en/docs/elevation-api"
   },
   {
+   "id": "dem2",
+   "nama": "AWS Terrain Tiles (Terrarium)",
+   "isi": "Cadangan ketinggian dan kemiringan bila Open-Meteo tidak menjawab",
+   "data": "Gabungan DEM terbuka (SRTM dan lainnya) yang disusun Mapzen, ubin zoom 12 (± 38 m per piksel)",
+   "lisensi": "Data terbuka di AWS Open Data Registry; sebutkan sumber DEM sesuai daftar atribusi Terrain Tiles",
+   "batas": "Hanya dipakai bila Open-Meteo gagal; resolusi dan sumber DEM berbeda antarwilayah",
+   "u": "https://registry.opendata.aws/terrain-tiles/"
+  },
+  {
    "id": "iklim",
    "nama": "NASA POWER Climatology API",
    "isi": "Suhu rata-rata dan curah hujan bulanan, rata-rata 2001 – 2025",
@@ -71,6 +80,15 @@
    "lisensi": "ODbL; cantumkan OpenStreetMap",
    "batas": "Nominatim maksimal 1 pencarian per detik",
    "u": "https://operations.osmfoundation.org/policies/nominatim/"
+  },
+  {
+   "id": "proyeksi",
+   "nama": "Open-Meteo Climate API",
+   "isi": "Perubahan suhu dan hujan 2030 – 2049 dibanding 1995 – 2014, dihitung bila pengguna menekan tombol proyeksi",
+   "data": "Tiga model CMIP6 HighResMIP (MRI-AGCM3-2-S, EC-Earth3P-HR, MPI-ESM1-2-XR), diturunkan skalanya ke 10 km",
+   "lisensi": "CC BY 4.0; sebutkan CMIP6 dan Open-Meteo",
+   "batas": "Satu skenario emisi tinggi (mendekati RCP8.5); proyeksi, bukan ramalan. Hanya perubahannya yang dipakai, ditambahkan ke iklim NASA POWER titik",
+   "u": "https://open-meteo.com/en/docs/climate-api"
   }
  ],
  "tanpaAPI": [
