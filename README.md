@@ -8,6 +8,8 @@ Alat penapisan awal untuk menilai tanaman perkebunan dan pohon hutan yang cocok 
 |---|---|
 | `index.html` | Tampilan halaman |
 | `app.js` | Pengambilan data terbuka, penilaian, peta, gambar penampang |
+| `rancang.js` | Rancangan pola, naungan, untung-rugi (NPV, B/C, IRR), karbon, proyeksi iklim 2030 – 2049, hama lintas tanaman, status lahan dan jalur izin |
+| `data/rancang.json` | Diameter tajuk, populasi tanaman pokok, parameter ekonomi per pohon, dan pustaka modul rancangan |
 | `data/tanaman.json` | Syarat tumbuh (FAO EcoCrop), fungsi, jarak tanam, hama dan serangga bermanfaat tiap tanaman |
 | `data/sumber.json` | Daftar layanan data, lisensi, batas, dan pustaka |
 | `CNAME` | Nama subdomain untuk GitHub Pages |
@@ -61,3 +63,23 @@ Data tanaman dibuat dari baris EcoCrop. Salin satu objek di `data/tanaman.json`,
 - `st`: strata tajuk 1 – 5, `h`: tinggi dewasa (m), `f`: bentuk gambar (`tinggi`, `bulat`, `palem`, `pinus`, `kopi`, `perdu`, `rumpun`).
 - `ec`: angka EcoCrop; `"kerabat": true` bila memakai jenis kerabat. `teduh` dan `teduhOpt`: naungan terberat yang ditoleransi (0 – 4). Bila jenis tidak ada di EcoCrop, isi `perkiraan` rentang ketinggian dan `ec: null`.
 - `kons`: `asli`, `eksotik`, `invasif`, atau `hhbk`. Isi `sci` pada hama dan serangga bermanfaat agar jumlah catatan GBIF muncul.
+
+## Rancang pola dan untung-rugi (versi 2)
+
+Setelah titik dinilai, halaman menyusun rancangan awal: tanaman pokok (yang sudah ada, atau yang nilainya tertinggi), satu penaung yang populasinya diatur agar tutupan tajuk di atas tanaman pokok mendekati sasaran (kopi ± 40%, di dalam anjuran Kementan 30 – 50%), dua pohon serbaguna, dan satu pohon kayu di batas kebun. Semua angka bisa diubah.
+
+1. Tutupan tajuk di atas strata s = 1 − e^(−Σ n × luas tajuk / 10.000), dengan anggapan tajuk tersebar acak dan diameter tajuk dewasa dari `data/rancang.json`.
+2. Hasil per pohon turun bila naungan melebihi sasaran. Untuk kopi, hasil tidak turun sampai naungan ± 50% (Soto-Pinto dkk. 2000), lalu turun bertahap.
+3. Arus kas per hektare per tahun: biaya tanam, rawat, dan panen per pohon; kayu dipanen di akhir daur lalu ditanam ulang. Kopi memakai profil biaya dan kurva hasil kebun arabika Samarang, Garut (Ciptaningtyas dkk. 2025). Dengan angka yang sama, halaman menghasilkan NPV monokultur Rp30,2 juta, dekat dengan Rp28,9 juta yang dilaporkan makalah itu (selisih 5%, karena biaya alat tahun ke-0 tidak dihitung).
+4. NPV, B/C, IRR, dan tahun balik modal dihitung pada suku bunga yang dipilih (bawaan 14%, sama dengan makalah Garut). Bila tanaman pokok sudah ada, halaman menghitung selisih arus kas rancangan terhadap kebun tanpa pohon.
+5. Karbon: rancangan ditempatkan di antara kopi monokultur (52 Mg C/ha) dan kopi multistrata (82 Mg C/ha) menurut tutupan tajuk dan jumlah jenis pohon (van Noordwijk dkk. 2002, Sumberjaya). Taksiran kasar, bukan pengukuran.
+6. Proyeksi iklim: selisih suhu dan hujan bulanan 1995 – 2014 dan 2030 – 2049 dari tiga model CMIP6 HighResMIP lewat Open-Meteo Climate API, ditambahkan ke iklim NASA POWER titik. Dihitung hanya bila pengguna menekan tombol.
+7. Status lahan: lahan milik, hutan produksi, hutan lindung, atau konservasi. Di hutan lindung dan konservasi, panen kayu tidak dihitung. Pasal yang dikutip: Permen LHK 9/2021 Pasal 3, 8, 22, 34, 51, 84; UU 41/1999 Pasal 26; catatan KHDPK dari Permenhut 8/2026 dan AP2SI 2026.
+
+Angka ekonomi bertanda **perkiraan** belum berasal dari survei; ganti dengan hasil dan harga setempat. Alamat halaman menyimpan titik, tanaman yang ada, rancangan, harga yang diubah, dan status lahan, sehingga rancangan bisa dibagikan.
+
+Bila Open-Meteo Elevation tidak menjawab, ketinggian dan kemiringan dibaca dari AWS Terrain Tiles (Terrarium, zoom 12).
+
+## Pengujian
+
+`uji/uji.js` menjalankan halaman di jsdom dengan data layanan tiruan untuk lima titik Jawa Barat (Cimenyan, Pangalengan, Ciamis, Kuningan, Cikajang) dan mereplikasi NPV kopi monokultur Garut. Jalankan dengan `npm i jsdom@24` lalu `node uji/uji.js /path/ke/folder/ini`.

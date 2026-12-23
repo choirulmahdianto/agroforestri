@@ -168,6 +168,8 @@ function hitung(){
     const cls=fn.f>=0.98?"ok":fn.f>=0.8?"warn":"no";
     if(fn.f<0.8&&st.arah==="hutan")tgtx=" Tanam di celah atau bukaan tajuk; penjarangan tegakan hanya bila diizinkan pengelola kawasan.";
     N.push(`<div><span>Tutupan tajuk di atas ${esc(p.nm.toLowerCase())}</span><b class="${cls}">${Math.round(cv*100)}%</b><span>${esc(tgt)}${fn.f<0.98?`; hasil per pohon diperkirakan turun ke ${Math.round(fn.f*100)}%.`:""}${esc(tgtx)}</span></div>`);}
+  if(k){const p=AF.tanaman(k.id),n=AF.nilai(p),y=st.proyeksi?AF.nilaiProyeksi(p):null;
+    if(n.sc!=null)N.unshift(`<div><span>Kecocokan ${esc(p.nm.toLowerCase())} di titik ini</span><b class="${n.sc>=60?"ok":n.sc>=40?"warn":"no"}">${n.sc}</b><span>${esc(n.v)}${y&&y.sc!=null?`; 2040-an ${y.sc} (${esc(y.v.toLowerCase())})`:st.proyeksi?"":". Tekan Hitung proyeksi untuk nilai 2040-an"}</span></div>`);}
   const tot=tutupan(9);
   N.push(`<div><span>Tutupan tajuk total</span><b>${Math.round(tot*100)}%</b><span>Saat semua pohon dewasa, dengan anggapan tajuk tersebar acak</span></div>`);
   const nPohon=rc.komp.filter(x=>AF.tanaman(x.id)&&AF.tanaman(x.id).st<=3&&x.id!=="_hutan").reduce((a,x)=>a+popK(x),0);
@@ -184,8 +186,7 @@ function hitung(){
   $("rcfin").innerHTML=`<div class="tw"><table class="ds fin"><tr><th></th><th>Rancangan agroforestri</th>${mono?`<th>${esc(AF.tanaman(k.id).nm)} monokultur</th>`:""}</tr>
 ${sel("NPV",f(af.npv,v=>rp(Math.round(v))),mono&&f(mono.npv,v=>rp(Math.round(v))))}
 ${sel("B/C",f(af.bcr,v=>dec(v,2)),mono&&f(mono.bcr,v=>dec(v,2)))}
-${sel("IRR",pct(af.irr),mono&&pct(mono.irr))}
-${sel("Balik modal",f(af.bep,v=>"tahun ke-"+v),mono&&f(mono.bep,v=>"tahun ke-"+v))}
+${k&&k.lama?sel("IRR dan balik modal","tidak dihitung, kebun sudah berproduksi; lihat selisih di bawah",mono&&"tidak dihitung"):sel("IRR",pct(af.irr),mono&&pct(mono.irr))+sel("Balik modal",f(af.bep,v=>"tahun ke-"+v),mono&&f(mono.bep,v=>"tahun ke-"+v))}
 ${sel(`Pendapatan kotor ${rc.tahun} tahun`,"Rp"+jt(af.tb),mono&&"Rp"+jt(mono.tb))}
 ${sel(`Biaya ${rc.tahun} tahun`,"Rp"+jt(af.tc),mono&&"Rp"+jt(mono.tc))}</table></div>`+(mono?tambahan(af,mono):"");
   const s1=ringkas(arus(rc.komp,{tanpaKayu,fB:0.8})),s3=ringkas(arus(rc.komp,{tanpaKayu,fC:1.2}));
@@ -289,11 +290,13 @@ function proyeksiTampil(Lr){
   $("pstat").textContent="";
   const T=AF.suhu(AF.E()),H=AF.hujanTahunan();
   const turun=Lr.filter(x=>x.sc!=null&&x.c!=="x"&&"abc".includes(x.c)).map(x=>({x,y:AF.nilaiProyeksi(x.p)})).filter(o=>o.y&&o.y.sc!=null);
+  const adaP=AF.adaList().filter(p=>p.ec||p.perkiraan).map(p=>({p,x:AF.nilai(p),y:AF.nilaiProyeksi(p)})).filter(o=>o.x.sc!=null&&o.y&&o.y.sc!=null);
   const rugi=turun.filter(o=>o.y.sc-o.x.sc<=-10).sort((a,b)=>(a.y.sc-a.x.sc)-(b.y.sc-b.x.sc)).slice(0,6);
   const untung=turun.filter(o=>o.y.sc-o.x.sc>=10).slice(0,4);
   el.innerHTML=`<div class="sum"><div><span>Perubahan suhu</span><b>${P.dT>=0?"+":""}${dec(P.dT)} °C</b><span>${T!=null?`Dari ± ${dec(T)} °C menjadi ± ${dec(T+P.dT)} °C di titik ini`:""}</span></div>
 <div><span>Perubahan hujan tahunan</span><b>${P.dP>=1?"+":""}${dec((P.dP-1)*100,0)}%</b><span>${H!=null?`± ${fmt(H)} menjadi ± ${fmt(H*P.dP)} mm/th`:""}</span></div>
 <div><span>Model</span><b>${P.n} model</b><span>${esc(P.model.join("; "))}</span></div></div>
+${adaP.length?`<p class="lead2"><b>Tanaman yang sudah ada.</b> ${adaP.map(o=>`${esc(o.p.nm)} ${o.x.sc} → ${o.y.sc} (${esc(o.y.v.toLowerCase())})`).join("; ")}.</p>`:""}
 ${rugi.length?`<p class="lead2"><b>Kecocokan turun.</b> ${rugi.map(o=>`${esc(o.x.p.nm)} ${o.x.sc} → ${o.y.sc}`).join("; ")}.</p>`:`<p class="lead2">Tidak ada tanaman yang cocok sekarang yang nilainya turun 10 poin atau lebih.</p>`}
 ${untung.length?`<p class="lead2"><b>Kecocokan naik.</b> ${untung.map(o=>`${esc(o.x.p.nm)} ${o.x.sc} → ${o.y.sc}`).join("; ")}.</p>`:""}
 <p class="cnt">Selisih 1995 – 2014 dan 2030 – 2049 dari model CMIP6 HighResMIP (mendekati RCP8.5, skenario emisi tinggi) yang diturunkan skalanya ke 10 km oleh Open-Meteo, lalu ditambahkan ke iklim NASA POWER titik ini. Nilai 2040-an juga tampil di daftar tanaman. Proyeksi satu skenario, bukan ramalan.</p>`;
