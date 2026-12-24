@@ -423,9 +423,9 @@ let sprOK=false;
   const urls=["img/latar.webp",...Object.keys(SPRW).map(k=>`img/tanaman/${k}.webp`)];
   Promise.all(urls.map(u=>new Promise((ok,no)=>{const i=new Image();i.onload=ok;i.onerror=no;i.src=u;}))).then(()=>{sprOK=true;draw();}).catch(()=>{});
 })();
-function sprite(k,x,y,h,old){
+function sprite(k,x,y,h,old,flip){
   const [sw,sh]=SPRW[k]||SPRW.bulat,w=h*sw/sh;
-  return `<g opacity="${old?0.55:1}"><ellipse cx="${x}" cy="${y+3}" rx="${Math.max(10,w*0.38)}" ry="4" fill="#1a1208" opacity=".35"/><image href="img/tanaman/${k}.webp" x="${(x-w/2).toFixed(1)}" y="${(y-h+2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/></g>`;
+  return `<g opacity="${old?0.55:1}"><ellipse cx="${x}" cy="${y+3}" rx="${Math.max(10,w*0.38)}" ry="4" fill="#1a1208" opacity=".35"/><image href="img/tanaman/${k}.webp"${flip?` transform="translate(${(2*x).toFixed(1)} 0) scale(-1 1)"`:""} x="${(x-w/2).toFixed(1)}" y="${(y-h+2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/></g>`;
 }
 function latar(W,H){
   return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd6d4"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3f20"/><stop offset=".18" stop-color="#6f4b27"/><stop offset="1" stop-color="#2f1f0e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><image href="img/latar.webp" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
@@ -469,11 +469,14 @@ function draw(){
   else{s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6a47"/><stop offset="1" stop-color="#0d2c1f"/></linearGradient><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5326"/><stop offset="1" stop-color="#3e2a14"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
     s+=`<path d="M0 ${gy-120} Q ${W*0.25} ${gy-200} ${W*0.5} ${gy-140} T ${W} ${gy-170} V ${H} H 0 Z" fill="#2c7a52" opacity=".35"/><path d="M0 ${gy-60} Q ${W*0.3} ${gy-120} ${W*0.6} ${gy-70} T ${W} ${gy-90} V ${H} H 0 Z" fill="#23704a" opacity=".45"/>`;}
   const lc=sprOK?"#17392a":"#cfe3d6",ls=sprOK?`paint-order="stroke" stroke="#eef3e6" stroke-width="3" stroke-opacity=".7"`:"";
-  [[30,"Pohon tinggi"],[15,"Kanopi"],[5,"Tajuk tengah"]].forEach(([m,t])=>{const y=gy-m*mpx;s+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${lc}" stroke-opacity="${sprOK?.3:.18}" stroke-dasharray="4 6"/><text x="8" y="${y-6}" fill="${lc}" fill-opacity="${sprOK?.85:.7}" font-size="13" font-family="Source Sans 3,sans-serif" ${ls}>${t} ${m} m</text>`;});
+  let strata="";
+  [[30,"Pohon tinggi"],[15,"Kanopi"],[5,"Tajuk tengah"]].forEach(([m,t])=>{const y=gy-m*mpx;strata+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${lc}" stroke-opacity="${sprOK?.3:.18}" stroke-dasharray="4 6"/><text x="8" y="${y-6}" fill="${lc}" fill-opacity="${sprOK?.85:.7}" font-size="13" font-family="Source Sans 3,sans-serif" ${ls}>${t} ${m} m</text>`;});
+  if(!sprOK)s+=strata;
   if(!sprOK){let gp=`M0 ${H} L0 ${ground(0)}`,gl=`M0 ${ground(0)}`;for(let x=0;x<=W;x+=10){gp+=` L${x} ${ground(x).toFixed(1)}`;gl+=` L${x} ${ground(x).toFixed(1)}`;}
     s+=`<path d="${gp} L${W} ${H} Z" fill="url(#soil)"/><path d="${gl}" fill="none" stroke="#5aa86e" stroke-width="5"/>`;}
   const labs=[],pos=seq.map((it,i)=>{const x=45+step*(i+0.5),y=ground(x),hp=Math.max(it.h*mpx,sprOK?22:14);return {it,i,x,y,hp};});
-  if(sprOK){[...pos].sort((a,b)=>a.it.st-b.it.st||b.hp-a.hp).forEach(p=>{s+=sprite(sprKey(p.it),p.x,p.y,p.hp,p.it.old);});s+=tanah(W,H,ground);}
+  if(sprOK){const nk={};pos.forEach(p=>{const k=sprKey(p.it);nk[k]=(nk[k]||0)+1;p.k=k;p.flip=nk[k]%2===0;});
+    [...pos].sort((a,b)=>a.it.st-b.it.st||b.hp-a.hp).forEach(p=>{s+=sprite(p.k,p.x,p.y,p.hp,p.it.old,p.flip);});s+=tanah(W,H,ground)+strata;}
   else pos.forEach(p=>{s+=glyph(p.it.f,p.x,p.y,p.hp,p.it.old);});
   pos.forEach(({it,i,x,y,hp})=>{if(!it.nolab)labs.push({x,y:it.st<=2?y-hp-8:y-hp-10-(i%4===1?20:0),t:it.nm,old:it.old});});
   labs.forEach(l=>{s+=`<text x="${l.x}" y="${Math.max(16,l.y)}" text-anchor="middle" fill="${l.old?"#cfe3d6":"#fff"}" font-size="14" font-weight="700" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="#0d2c1f" stroke-width="4">${esc(l.t)}${l.old?" (ada)":""}</text>`;});
