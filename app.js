@@ -424,7 +424,7 @@ let sprOK=false;
   Promise.all(urls.map(u=>new Promise((ok,no)=>{const i=new Image();i.onload=ok;i.onerror=no;i.src=u;}))).then(()=>{sprOK=true;draw();}).catch(()=>{});
 })();
 function sprite(k,x,y,h,old,flip){
-  const [sw,sh]=SPRW[k]||SPRW.bulat,w=h*sw/sh;
+  const [sw,sh]=SPRW[k]||SPRW.bulat,w=Math.max(h*sw/sh,14);
   return `<g opacity="${old?0.55:1}"><ellipse cx="${x}" cy="${y+3}" rx="${Math.max(10,w*0.38)}" ry="4" fill="#1a1208" opacity=".35"/><image href="img/tanaman/${k}.webp"${flip?` transform="translate(${(2*x).toFixed(1)} 0) scale(-1 1)"`:""} x="${(x-w/2).toFixed(1)}" y="${(y-h+2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/></g>`;
 }
 function latar(W,H){
@@ -470,11 +470,11 @@ function draw(){
     s+=`<path d="M0 ${gy-120} Q ${W*0.25} ${gy-200} ${W*0.5} ${gy-140} T ${W} ${gy-170} V ${H} H 0 Z" fill="#2c7a52" opacity=".35"/><path d="M0 ${gy-60} Q ${W*0.3} ${gy-120} ${W*0.6} ${gy-70} T ${W} ${gy-90} V ${H} H 0 Z" fill="#23704a" opacity=".45"/>`;}
   const lc=sprOK?"#17392a":"#cfe3d6",ls=sprOK?`paint-order="stroke" stroke="#eef3e6" stroke-width="3" stroke-opacity=".7"`:"";
   let strata="";
-  [[30,"Pohon tinggi"],[15,"Kanopi"],[5,"Tajuk tengah"]].forEach(([m,t])=>{const y=gy-m*mpx;strata+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${lc}" stroke-opacity="${sprOK?.3:.18}" stroke-dasharray="4 6"/><text x="8" y="${y-6}" fill="${lc}" fill-opacity="${sprOK?.85:.7}" font-size="13" font-family="Source Sans 3,sans-serif" ${ls}>${t} ${m} m</text>`;});
+  [[30,"Pohon tinggi"],[15,"Kanopi"],[5,"Tajuk tengah"]].forEach(([m,t])=>{const y=gy-30-m*mpx;strata+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${lc}" stroke-opacity="${sprOK?.3:.18}" stroke-dasharray="4 6"/><text x="8" y="${y-6}" fill="${lc}" fill-opacity="${sprOK?.85:.7}" font-size="13" font-family="Source Sans 3,sans-serif" ${ls}>${t} ${m} m</text>`;});
   if(!sprOK)s+=strata;
   if(!sprOK){let gp=`M0 ${H} L0 ${ground(0)}`,gl=`M0 ${ground(0)}`;for(let x=0;x<=W;x+=10){gp+=` L${x} ${ground(x).toFixed(1)}`;gl+=` L${x} ${ground(x).toFixed(1)}`;}
     s+=`<path d="${gp} L${W} ${H} Z" fill="url(#soil)"/><path d="${gl}" fill="none" stroke="#5aa86e" stroke-width="5"/>`;}
-  const labs=[],pos=seq.map((it,i)=>{const x=45+step*(i+0.5),y=ground(x),hp=Math.max(it.h*mpx,sprOK?22:14);return {it,i,x,y,hp};});
+  const labs=[],pos=seq.map((it,i)=>{const x=45+step*(i+0.5),y=ground(x),hp=Math.max(it.h*mpx,sprOK?30:14);return {it,i,x,y,hp};});
   if(sprOK){const nk={};pos.forEach(p=>{const k=sprKey(p.it);nk[k]=(nk[k]||0)+1;p.k=k;p.flip=nk[k]%2===0;});
     [...pos].sort((a,b)=>a.it.st-b.it.st||b.hp-a.hp).forEach(p=>{s+=sprite(p.k,p.x,p.y,p.hp,p.it.old,p.flip);});s+=tanah(W,H,ground)+strata;}
   else pos.forEach(p=>{s+=glyph(p.it.f,p.x,p.y,p.hp,p.it.old);});
@@ -483,7 +483,7 @@ function draw(){
   const nm=st.lok.lengkap.split(",")[0];
   s+=`<text x="${W-10}" y="${H-14}" text-anchor="end" fill="#f2e3c6" font-size="14" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="#2f1f0e" stroke-width="3">${esc(nm)}${h!=null?" · "+fmt(h)+" mdpl":""}${kelasS()?" · "+esc(SLOPE[ks].nm.toLowerCase()):""}</text>`;
   svg.innerHTML=s;
-  $("scapecap").textContent=(P.length?`Penampang skematis: tanaman yang sudah ada (pudar) dan ${baru.length} dari ${P.length} tanaman yang cocok, disusun menurut strata tajuk. Tinggi tanaman mengikuti skala meter di sisi kiri.`:h==null||st.src.iklim==="wait"?"Menunggu data ketinggian dan iklim.":"Belum ada tanaman yang lolos penilaian di titik ini.")+(sprOK?" Ilustrasi tanaman dibuat dengan bantuan AI.":"");
+  $("scapecap").textContent=(P.length?`Penampang skematis: tanaman yang sudah ada (pudar) dan ${baru.length} dari ${P.length} tanaman yang cocok, disusun menurut strata tajuk. Tinggi tanaman mengikuti skala meter di sisi kiri${sprOK?"; tanaman di bawah 5 m digambar sedikit lebih besar agar terlihat":""}.`:h==null||st.src.iklim==="wait"?"Menunggu data ketinggian dan iklim.":"Belum ada tanaman yang lolos penilaian di titik ini.")+(sprOK?" Ilustrasi tanaman dibuat dengan bantuan AI.":"");
 }
 function glyph(f,x,y,h,old){
   let g=`<g opacity="${old?0.55:1}"><ellipse cx="${x+h*0.12}" cy="${y+4}" rx="${Math.max(10,h*0.22)}" ry="4" fill="#000" opacity=".25"/>`;
