@@ -442,8 +442,8 @@ function contoh(W,H){
   let s=latar(W,H);
   [...pos].sort((a,b)=>b.f-a.f).forEach(p=>{s+=sprite(p.k,p.x,ground(p.x),Math.max(p.f*top,24),false);});
   s+=tanah(W,H,ground);
-  const bw=Math.min(W-40,420);
-  s+=`<rect x="${(W-bw)/2}" y="18" width="${bw}" height="62" rx="12" fill="#0d2c1f" fill-opacity=".82"/><text x="${W/2}" y="44" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="67" text-anchor="middle" fill="#cfe3d6" font-size="15" font-family="Source Sans 3,sans-serif">Penampang untuk lokasi Anda muncul setelah lokasi dipilih</text>`;
+  const bw=Math.min(W-24,420),sm=W<480,f1=sm?15:18,f2=sm?13:15;
+  s+=`<rect x="${(W-bw)/2}" y="18" width="${bw}" height="62" rx="12" fill="#0d2c1f" fill-opacity=".82"/><text x="${W/2}" y="44" text-anchor="middle" fill="#fff" font-size="${f1}" font-weight="700" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="67" text-anchor="middle" fill="#cfe3d6" font-size="${f2}" font-family="Source Sans 3,sans-serif">${sm?"Penampang muncul setelah lokasi dipilih":"Penampang untuk lokasi Anda muncul setelah lokasi dipilih"}</text>`;
   return s;
 }
 function draw(){
