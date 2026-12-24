@@ -435,14 +435,15 @@ function tanah(W,H,ground){
   return `<path d="${gp} L${W} ${H} Z" fill="url(#soil)"/><path d="${gl}" fill="none" stroke="#3b2814" stroke-width="10" stroke-opacity=".45" transform="translate(0 7)"/><path d="${gl}" fill="none" stroke="#6f9a4f" stroke-width="5"/>`;
 }
 function contoh(W,H){
-  const gy=H-58,mpx=(gy-120)/42,ground=x=>gy-30+20*(x/W-0.5)-6*Math.sin(x/90);
-  const C=[["tinggi",34],["legum",11],["kopi",3],["pisang",4.5],["bulat",12],["kopi",3],["palem",17],["rumpun",1.8],["legum",10],["kopi",3]];
-  const step=(W-40)/C.length,pos=C.map(([k,m],i)=>({k,m,x:20+step*(i+0.5)}));
+  const gy=H-58,top=gy-110,ground=x=>gy-30+20*(x/W-0.5)-6*Math.sin(x/90);
+  /* Contoh konsep, bukan skala meter: tinggi relatif tiap strata. */
+  const C=[["bulat",.52],["kopi",.2],["rumpun",.12],["tinggi",.9],["kopi",.2],["legum",.5],["pisang",.3],["kopi",.2],["palem",.72],["rumpun",.12],["legum",.46],["kopi",.2]];
+  const n=W<560?8:C.length,L=C.slice(0,n),step=(W-60)/n,pos=L.map(([k,f],i)=>({k,f,x:30+step*(i+0.5)}));
   let s=latar(W,H);
-  [...pos].sort((a,b)=>b.m-a.m).forEach(p=>{s+=sprite(p.k,p.x,ground(p.x),Math.max(p.m*mpx,22),false);});
+  [...pos].sort((a,b)=>b.f-a.f).forEach(p=>{s+=sprite(p.k,p.x,ground(p.x),Math.max(p.f*top,24),false);});
   s+=tanah(W,H,ground);
   const bw=Math.min(W-40,420);
-  s+=`<rect x="${(W-bw)/2}" y="${H/2-150}" width="${bw}" height="64" rx="12" fill="#0d2c1f" fill-opacity=".8"/><text x="${W/2}" y="${H/2-124}" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="${H/2-101}" text-anchor="middle" fill="#cfe3d6" font-size="15" font-family="Source Sans 3,sans-serif">Penampang untuk lokasi Anda muncul setelah lokasi dipilih</text>`;
+  s+=`<rect x="${(W-bw)/2}" y="18" width="${bw}" height="62" rx="12" fill="#0d2c1f" fill-opacity=".82"/><text x="${W/2}" y="44" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="67" text-anchor="middle" fill="#cfe3d6" font-size="15" font-family="Source Sans 3,sans-serif">Penampang untuk lokasi Anda muncul setelah lokasi dipilih</text>`;
   return s;
 }
 function draw(){
