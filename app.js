@@ -412,10 +412,44 @@ function sumber(){
 
 /* ---------- penampang lanskap ---------- */
 const svg=$("scape");
+/* Ilustrasi tanaman (dibuat dengan Gemini). Ukuran asli dipakai untuk menjaga perbandingan lebar-tinggi. */
+const SPRW={bulat:[232,229],lada:[97,280],cemara:[155,300],kakao:[231,241],kopi:[210,223],legum:[224,257],palem:[216,300],pinus:[186,300],pisang:[236,290],rumpun:[217,216],teh:[226,134],tinggi:[201,300]};
+const SPR_ID={arabika:"kopi",robusta:"kopi",kakao:"kakao",teh:"teh",nilam:"teh",lada:"lada",vanili:"lada",_kebun:"teh",pisang:"pisang",pinus:"pinus",cemara:"cemara",_hutan:"tinggi",lamtoro:"legum",dadap:"legum",gamal:"legum",kaliandra:"legum",tephrosia:"legum",sengon:"legum",petai:"legum",jengkol:"legum"};
+const SPR_F={kopi:"kopi",perdu:"teh",palem:"palem",rumpun:"rumpun",pinus:"pinus",tinggi:"tinggi",bulat:"bulat"};
+const sprKey=it=>SPR_ID[it.id]||SPR_F[it.f]||"bulat";
+let sprOK=false;
+(function muatGambar(){
+  if(typeof Image==="undefined")return;
+  const urls=["img/latar.webp",...Object.keys(SPRW).map(k=>`img/tanaman/${k}.webp`)];
+  Promise.all(urls.map(u=>new Promise((ok,no)=>{const i=new Image();i.onload=ok;i.onerror=no;i.src=u;}))).then(()=>{sprOK=true;draw();}).catch(()=>{});
+})();
+function sprite(k,x,y,h,old){
+  const [sw,sh]=SPRW[k]||SPRW.bulat,w=h*sw/sh;
+  return `<g opacity="${old?0.55:1}"><ellipse cx="${x}" cy="${y+3}" rx="${Math.max(10,w*0.38)}" ry="4" fill="#1a1208" opacity=".35"/><image href="img/tanaman/${k}.webp" x="${(x-w/2).toFixed(1)}" y="${(y-h+2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/></g>`;
+}
+function latar(W,H){
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd6d4"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3f20"/><stop offset=".18" stop-color="#6f4b27"/><stop offset="1" stop-color="#2f1f0e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><image href="img/latar.webp" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
+}
+function tanah(W,H,ground){
+  let gp=`M0 ${H} L0 ${ground(0)}`,gl=`M0 ${ground(0)}`;for(let x=0;x<=W;x+=10){gp+=` L${x} ${ground(x).toFixed(1)}`;gl+=` L${x} ${ground(x).toFixed(1)}`;}
+  return `<path d="${gp} L${W} ${H} Z" fill="url(#soil)"/><path d="${gl}" fill="none" stroke="#3b2814" stroke-width="10" stroke-opacity=".45" transform="translate(0 7)"/><path d="${gl}" fill="none" stroke="#6f9a4f" stroke-width="5"/>`;
+}
+function contoh(W,H){
+  const gy=H-58,mpx=(gy-120)/42,ground=x=>gy-30+20*(x/W-0.5)-6*Math.sin(x/90);
+  const C=[["tinggi",34],["legum",11],["kopi",3],["pisang",4.5],["bulat",12],["kopi",3],["palem",17],["rumpun",1.8],["legum",10],["kopi",3]];
+  const step=(W-40)/C.length,pos=C.map(([k,m],i)=>({k,m,x:20+step*(i+0.5)}));
+  let s=latar(W,H);
+  [...pos].sort((a,b)=>b.m-a.m).forEach(p=>{s+=sprite(p.k,p.x,ground(p.x),Math.max(p.m*mpx,22),false);});
+  s+=tanah(W,H,ground);
+  const bw=Math.min(W-40,420);
+  s+=`<rect x="${(W-bw)/2}" y="${H/2-150}" width="${bw}" height="64" rx="12" fill="#0d2c1f" fill-opacity=".8"/><text x="${W/2}" y="${H/2-124}" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="${H/2-101}" text-anchor="middle" fill="#cfe3d6" font-size="15" font-family="Source Sans 3,sans-serif">Penampang untuk lokasi Anda muncul setelah lokasi dipilih</text>`;
+  return s;
+}
 function draw(){
   const W=svg.clientWidth||700,H=svg.clientHeight||440;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   if(!st.lok){
+    if(sprOK){svg.innerHTML=contoh(W,H);$("scapecap").textContent="Contoh agroforestri bertingkat: pohon tinggi dan penaung di atas, kopi dan pisang di tengah, tanaman rimpang di lantai. Ilustrasi tanaman dibuat dengan bantuan AI.";return;}
     svg.innerHTML=`<rect width="${W}" height="${H}" fill="#0d2c1f"/><text x="${W/2}" y="${H/2-10}" text-anchor="middle" fill="#cfe3d6" font-size="18" font-family="Source Sans 3,sans-serif">Ketik nama kecamatan atau klik peta</text><text x="${W/2}" y="${H/2+18}" text-anchor="middle" fill="#cfe3d6" fill-opacity=".75" font-size="15" font-family="Source Sans 3,sans-serif">Penampang lanskap muncul setelah lokasi dipilih</text>`;
     $("scapecap").textContent="";return;
   }
@@ -423,24 +457,29 @@ function draw(){
   const gy=H-58,mpx=(gy-120)/42,drop={sangat:120,curam:90,sedang:50,landai:12}[ks];
   const ground=x=>gy-30+drop*(x/W-0.5)-6*Math.sin(x/90);
   const items=[];
-  A.forEach(a=>{const n=a.st>=4||a.id==="_hutan"?2:1;for(let k=0;k<n;k++)items.push({nm:a.pendek||a.nm,st:a.st,h:a.h,f:a.f,old:true,nolab:k>0});});
+  A.forEach(a=>{const n=a.st>=4||a.id==="_hutan"?2:1;for(let k=0;k<n;k++)items.push({id:a.id,nm:a.pendek||a.nm,st:a.st,h:a.h,f:a.f,old:true,nolab:k>0});});
   const room=W<560?6:9,baru=[...P].sort((a,b)=>b.sc-a.sc).slice(0,Math.max(0,room-items.length));
-  baru.forEach(x=>items.push({nm:x.p.nm,st:x.p.st,h:x.p.h,f:x.p.f}));
+  baru.forEach(x=>items.push({id:x.p.id,nm:x.p.nm,st:x.p.st,h:x.p.h,f:x.p.f}));
   const tall=items.filter(i=>i.st<=2),low=items.filter(i=>i.st>2),seq=[];
   while(tall.length||low.length){if(tall.length)seq.push(tall.shift());if(low.length)seq.push(low.shift());if(low.length&&!tall.length)seq.push(low.shift());}
   const step=(W-70)/Math.max(seq.length,1);
-  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6a47"/><stop offset="1" stop-color="#0d2c1f"/></linearGradient><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5326"/><stop offset="1" stop-color="#3e2a14"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-  s+=`<path d="M0 ${gy-120} Q ${W*0.25} ${gy-200} ${W*0.5} ${gy-140} T ${W} ${gy-170} V ${H} H 0 Z" fill="#2c7a52" opacity=".35"/><path d="M0 ${gy-60} Q ${W*0.3} ${gy-120} ${W*0.6} ${gy-70} T ${W} ${gy-90} V ${H} H 0 Z" fill="#23704a" opacity=".45"/>`;
-  [[30,"Pohon tinggi"],[15,"Kanopi"],[5,"Tajuk tengah"]].forEach(([m,t])=>{const y=gy-m*mpx;s+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#cfe3d6" stroke-opacity=".18" stroke-dasharray="4 6"/><text x="8" y="${y-6}" fill="#cfe3d6" fill-opacity=".7" font-size="13" font-family="Source Sans 3,sans-serif">${t} ${m} m</text>`;});
-  let gp=`M0 ${H} L0 ${ground(0)}`,gl=`M0 ${ground(0)}`;for(let x=0;x<=W;x+=10){gp+=` L${x} ${ground(x).toFixed(1)}`;gl+=` L${x} ${ground(x).toFixed(1)}`;}
-  s+=`<path d="${gp} L${W} ${H} Z" fill="url(#soil)"/><path d="${gl}" fill="none" stroke="#5aa86e" stroke-width="5"/>`;
-  const labs=[];
-  seq.forEach((it,i)=>{const x=45+step*(i+0.5),y=ground(x),hp=Math.max(it.h*mpx,14);s+=glyph(it.f,x,y,hp,it.old);if(!it.nolab)labs.push({x,y:it.st<=2?y-hp-8:y-hp-10-(i%4===1?20:0),t:it.nm,old:it.old});});
+  let s;
+  if(sprOK)s=latar(W,H);
+  else{s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6a47"/><stop offset="1" stop-color="#0d2c1f"/></linearGradient><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5326"/><stop offset="1" stop-color="#3e2a14"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+    s+=`<path d="M0 ${gy-120} Q ${W*0.25} ${gy-200} ${W*0.5} ${gy-140} T ${W} ${gy-170} V ${H} H 0 Z" fill="#2c7a52" opacity=".35"/><path d="M0 ${gy-60} Q ${W*0.3} ${gy-120} ${W*0.6} ${gy-70} T ${W} ${gy-90} V ${H} H 0 Z" fill="#23704a" opacity=".45"/>`;}
+  const lc=sprOK?"#17392a":"#cfe3d6",ls=sprOK?`paint-order="stroke" stroke="#eef3e6" stroke-width="3" stroke-opacity=".7"`:"";
+  [[30,"Pohon tinggi"],[15,"Kanopi"],[5,"Tajuk tengah"]].forEach(([m,t])=>{const y=gy-m*mpx;s+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${lc}" stroke-opacity="${sprOK?.3:.18}" stroke-dasharray="4 6"/><text x="8" y="${y-6}" fill="${lc}" fill-opacity="${sprOK?.85:.7}" font-size="13" font-family="Source Sans 3,sans-serif" ${ls}>${t} ${m} m</text>`;});
+  if(!sprOK){let gp=`M0 ${H} L0 ${ground(0)}`,gl=`M0 ${ground(0)}`;for(let x=0;x<=W;x+=10){gp+=` L${x} ${ground(x).toFixed(1)}`;gl+=` L${x} ${ground(x).toFixed(1)}`;}
+    s+=`<path d="${gp} L${W} ${H} Z" fill="url(#soil)"/><path d="${gl}" fill="none" stroke="#5aa86e" stroke-width="5"/>`;}
+  const labs=[],pos=seq.map((it,i)=>{const x=45+step*(i+0.5),y=ground(x),hp=Math.max(it.h*mpx,sprOK?22:14);return {it,i,x,y,hp};});
+  if(sprOK){[...pos].sort((a,b)=>a.it.st-b.it.st||b.hp-a.hp).forEach(p=>{s+=sprite(sprKey(p.it),p.x,p.y,p.hp,p.it.old);});s+=tanah(W,H,ground);}
+  else pos.forEach(p=>{s+=glyph(p.it.f,p.x,p.y,p.hp,p.it.old);});
+  pos.forEach(({it,i,x,y,hp})=>{if(!it.nolab)labs.push({x,y:it.st<=2?y-hp-8:y-hp-10-(i%4===1?20:0),t:it.nm,old:it.old});});
   labs.forEach(l=>{s+=`<text x="${l.x}" y="${Math.max(16,l.y)}" text-anchor="middle" fill="${l.old?"#cfe3d6":"#fff"}" font-size="14" font-weight="700" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="#0d2c1f" stroke-width="4">${esc(l.t)}${l.old?" (ada)":""}</text>`;});
   const nm=st.lok.lengkap.split(",")[0];
-  s+=`<text x="${W-10}" y="${H-14}" text-anchor="end" fill="#f2e3c6" font-size="14" font-family="Source Sans 3,sans-serif">${esc(nm)}${h!=null?" · "+fmt(h)+" mdpl":""}${kelasS()?" · "+esc(SLOPE[ks].nm.toLowerCase()):""}</text>`;
+  s+=`<text x="${W-10}" y="${H-14}" text-anchor="end" fill="#f2e3c6" font-size="14" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="#2f1f0e" stroke-width="3">${esc(nm)}${h!=null?" · "+fmt(h)+" mdpl":""}${kelasS()?" · "+esc(SLOPE[ks].nm.toLowerCase()):""}</text>`;
   svg.innerHTML=s;
-  $("scapecap").textContent=P.length?`Penampang skematis: tanaman yang sudah ada (pudar) dan ${baru.length} dari ${P.length} tanaman yang cocok, disusun menurut strata tajuk. Tinggi tanaman mengikuti skala meter di sisi kiri.`:h==null||st.src.iklim==="wait"?"Menunggu data ketinggian dan iklim.":"Belum ada tanaman yang lolos penilaian di titik ini.";
+  $("scapecap").textContent=(P.length?`Penampang skematis: tanaman yang sudah ada (pudar) dan ${baru.length} dari ${P.length} tanaman yang cocok, disusun menurut strata tajuk. Tinggi tanaman mengikuti skala meter di sisi kiri.`:h==null||st.src.iklim==="wait"?"Menunggu data ketinggian dan iklim.":"Belum ada tanaman yang lolos penilaian di titik ini.")+(sprOK?" Ilustrasi tanaman dibuat dengan bantuan AI.":"");
 }
 function glyph(f,x,y,h,old){
   let g=`<g opacity="${old?0.55:1}"><ellipse cx="${x+h*0.12}" cy="${y+4}" rx="${Math.max(10,h*0.22)}" ry="4" fill="#000" opacity=".25"/>`;
